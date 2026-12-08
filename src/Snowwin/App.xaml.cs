@@ -1,0 +1,399 @@
+using System.Net.Http;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using Snowwin.Core;
+using Forms = System.Windows.Forms;
+
+namespace Snowwin;
+
+public partial class App : Application
+{
+    private const string InstanceName = @"Local\PunkScience.Snowwin";
+    private readonly List<OverlayWindow> overlays = [];
+    private readonly List<(EventWaitHandle Event, RegisteredWaitHandle Wait)> commands = [];
+    private readonly SettingsStore store = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Snowwin", "settings.json"));
+    private readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false });
+    private readonly DispatcherTimer schedule = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer expiry = new();
+    private Mutex? mutex;
+    private Forms.NotifyIcon? tray;
+    private System.Drawing.Icon? trayIcon;
+    private Forms.ToolStripMenuItem? statusItem;
+    private Forms.ToolStripMenuItem? pauseItem;
+    private Forms.ToolStripMenuItem? startupItem;
+    private SnowSettings settings = new();
+    private SettingsWindow? settingsWindow;
+    private CancellationTokenSource weatherCancellation = new();
+    private bool paused;
+    private bool checking;
+    private bool shuttingDown;
+    private bool sessionLocked;
+    private bool suspended;
+    private DateTimeOffset nextCheck;
+    private DateTimeOffset snowEnds;
+    private int density;
+    private string? smokePath;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        var smokeIndex = Array.IndexOf(e.Args, "--smoke-test");
+        if (smokeIndex >= 0)
+        {
+            if (smokeIndex + 1 >= e.Args.Length)
+            {
+                Shutdown(2);
+                return;
+            }
+            smokePath = Path.GetFullPath(e.Args[smokeIndex + 1]);
+        }
+        mutex = new Mutex(true, smokePath is null ? InstanceName : InstanceName + ".Smoke", out var first);
+        if (!first)
+        {
+            if (smokePath is null)
+            {
+                var command = e.Args.FirstOrDefault(arg => arg is "--preview" or "--stop" or "--exit") ?? "--settings";
+                try
+                {
+                    using var signal = EventWaitHandle.OpenExisting(InstanceName + command);
+                    signal.Set();
+                }
+                catch (WaitHandleCannotBeOpenedException) { }
+            }
+            Shutdown(smokePath is null ? 0 : 2);
+            return;
+        }
+        if (smokePath is null && (e.Args.Contains("--exit") || e.Args.Contains("--stop")))
+        {
+            Shutdown();
+            return;
+        }
+        var loadError = false;
+        if (smokePath is null)
+        {
+            try { settings = store.Load(); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+            {
+                loadError = true;
+            }
+        }
+        CreateTray();
+        if (smokePath is null)
+        {
+            RegisterCommand("--settings", ShowSettings);
+            RegisterCommand("--preview", PreviewSnow);
+            RegisterCommand("--stop", StopSnow);
+            RegisterCommand("--exit", () => Shutdown());
+            schedule.Tick += CheckSchedule;
+            nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.SnowAnyway ? settings.FrequencyMinutes : 0);
+            schedule.Start();
+        }
+        expiry.Tick += (_, _) => StopSnow();
+        SystemEvents.DisplaySettingsChanged += DisplayChanged;
+        SystemEvents.SessionSwitch += SessionChanged;
+        SystemEvents.PowerModeChanged += PowerChanged;
+        UpdateStatus();
+        if (smokePath is not null)
+            _ = RunSmokeTestAsync();
+        else if (e.Args.Contains("--preview"))
+            StartSnow(new SnowEvent(30, 2));
+        else if (loadError || e.Args.Contains("--settings") || (!File.Exists(store.Path) && !e.Args.Contains("--background")))
+        {
+            ShowSettings();
+            if (loadError)
+                Notify("Snowwin could not read its settings. Save settings to replace the invalid file.");
+        }
+    }
+
+    private void CreateTray()
+    {
+        using var iconStream = GetResourceStream(new Uri("pack://application:,,,/Assets/snowwin.ico")).Stream;
+        trayIcon = new System.Drawing.Icon(iconStream);
+        var menu = new Forms.ContextMenuStrip();
+        statusItem = new Forms.ToolStripMenuItem { Enabled = false };
+        menu.Items.Add(statusItem);
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("Preview snowfall (30 seconds)", null, (_, _) => Dispatch(PreviewSnow));
+        menu.Items.Add("Stop snowfall", null, (_, _) => Dispatch(StopSnow));
+        pauseItem = new Forms.ToolStripMenuItem("Pause automatic snowfall");
+        pauseItem.Click += (_, _) => Dispatch(() =>
+        {
+            paused = !paused;
+            pauseItem.Checked = paused;
+            CancelWeather();
+            if (paused)
+                StopSnow();
+            nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.SnowAnyway ? settings.FrequencyMinutes : 0);
+            UpdateStatus();
+        });
+        menu.Items.Add(pauseItem);
+        menu.Items.Add("Settings…", null, (_, _) => Dispatch(ShowSettings));
+        startupItem = new Forms.ToolStripMenuItem("Start with Windows");
+        startupItem.Click += (_, _) => Dispatch(() =>
+        {
+            try { StartupRegistration.SetEnabled(!StartupRegistration.Enabled); }
+            catch (Exception error) when (error is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+            { Notify("Could not change startup settings: " + error.Message); }
+        });
+        menu.Items.Add(startupItem);
+        menu.Opening += (_, _) =>
+        {
+            try { startupItem.Checked = StartupRegistration.Enabled; }
+            catch (System.Security.SecurityException) { startupItem.Enabled = false; }
+        };
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("Exit", null, (_, _) => Dispatch(() => Shutdown()));
+        tray = new Forms.NotifyIcon { Icon = trayIcon, Visible = true, ContextMenuStrip = menu, Text = "Snowwin" };
+        tray.DoubleClick += (_, _) => Dispatch(ShowSettings);
+    }
+
+    private void RegisterCommand(string name, Action action)
+    {
+        var signal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + name);
+        var wait = ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => Dispatch(action), null, Timeout.Infinite, false);
+        commands.Add((signal, wait));
+    }
+
+    private void Dispatch(Action action)
+    {
+        if (!shuttingDown)
+            Dispatcher.BeginInvoke(action);
+    }
+
+    private void ShowSettings()
+    {
+        StopSnow();
+        if (settingsWindow is not null)
+        {
+            settingsWindow.Activate();
+            return;
+        }
+        settingsWindow = new SettingsWindow(settings, candidate =>
+        {
+            store.Save(candidate);
+            settings = candidate;
+            CancelWeather();
+            nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.SnowAnyway ? settings.FrequencyMinutes : 0);
+            UpdateStatus();
+        });
+        settingsWindow.Closed += (_, _) => settingsWindow = null;
+        settingsWindow.Show();
+    }
+
+    private async void CheckSchedule(object? sender, EventArgs e)
+    {
+        if (paused || sessionLocked || suspended || checking || settingsWindow is not null || DateTimeOffset.UtcNow < nextCheck)
+            return;
+        nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.FrequencyMinutes);
+        if (settings.Probability == 0 || (!settings.SnowAnyway && !settings.CanCheckWeather))
+            return;
+        var candidate = settings;
+        var token = weatherCancellation.Token;
+        checking = true;
+        try
+        {
+            if (!candidate.SnowAnyway)
+            {
+                var temperature = await new WeatherClient(http).GetTemperatureAsync(candidate, token);
+                if (token.IsCancellationRequested)
+                    return;
+                if (!SnowRules.IsCold(temperature))
+                {
+                    UpdateStatus($"{temperature:0.#} °C · waiting for colder weather");
+                    return;
+                }
+            }
+            if (token.IsCancellationRequested || paused || sessionLocked || suspended || settingsWindow is not null || overlays.Count > 0)
+                return;
+            var snowfall = SnowRules.Roll(candidate.Probability, Random.Shared);
+            if (snowfall is not null)
+                StartSnow(snowfall);
+            else
+                UpdateStatus("No snow this time · waiting for next check");
+        }
+        catch (OperationCanceledException)
+        {
+            if (!token.IsCancellationRequested)
+                UpdateStatus("Weather timed out · retrying next interval");
+        }
+        catch (Exception error) when (error is HttpRequestException or IOException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+        {
+            UpdateStatus("Weather unavailable · retrying next interval");
+        }
+        finally { checking = false; }
+    }
+
+    private void PreviewSnow()
+    {
+        settingsWindow?.Close();
+        StartSnow(new SnowEvent(30, 2));
+    }
+
+    private void StartSnow(SnowEvent snowfall)
+    {
+        StopSnow();
+        if (settingsWindow is not null || sessionLocked || suspended)
+            return;
+        density = snowfall.Density;
+        snowEnds = DateTimeOffset.UtcNow.AddSeconds(snowfall.DurationSeconds);
+        foreach (var screen in Forms.Screen.AllScreens)
+        {
+            var overlay = new OverlayWindow(screen, density);
+            overlays.Add(overlay);
+            overlay.Show();
+        }
+        expiry.Interval = TimeSpan.FromSeconds(snowfall.DurationSeconds);
+        expiry.Start();
+        UpdateStatus("Snowing · " + overlays.Count + " monitor(s)");
+    }
+
+    private void StopSnow()
+    {
+        expiry.Stop();
+        foreach (var overlay in overlays)
+            overlay.Close();
+        overlays.Clear();
+        UpdateStatus();
+    }
+
+    private void DisplayChanged(object? sender, EventArgs e) => Dispatch(() =>
+    {
+        var remaining = (int)Math.Ceiling((snowEnds - DateTimeOffset.UtcNow).TotalSeconds);
+        if (overlays.Count > 0 && remaining > 0)
+            StartSnow(new SnowEvent(remaining, density));
+        else
+            StopSnow();
+    });
+
+    private void SessionChanged(object sender, SessionSwitchEventArgs e)
+    {
+        if (e.Reason == SessionSwitchReason.SessionLock)
+            Dispatch(() => { sessionLocked = true; CancelWeather(); StopSnow(); });
+        else if (e.Reason == SessionSwitchReason.SessionUnlock)
+            Dispatch(() => { sessionLocked = false; nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.FrequencyMinutes); });
+    }
+
+    private void PowerChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Suspend)
+            Dispatch(() => { suspended = true; CancelWeather(); StopSnow(); });
+        else if (e.Mode == PowerModes.Resume)
+            Dispatch(() => { suspended = false; nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.FrequencyMinutes); });
+    }
+
+    private void CancelWeather()
+    {
+        weatherCancellation.Cancel();
+        weatherCancellation.Dispose();
+        weatherCancellation = new CancellationTokenSource();
+    }
+
+    private void UpdateStatus(string? message = null)
+    {
+        var status = paused ? "Automatic snowfall paused"
+            : message ?? (settings.Probability == 0 ? "Automatic snow chance: 0%"
+            : settings.SnowAnyway ? "Snow anyway · waiting for next roll"
+            : settings.CanCheckWeather ? "Weather mode · waiting for next check" : "Set a location or enable Snow anyway");
+        if (statusItem is not null)
+            statusItem.Text = status;
+        if (tray is not null)
+            tray.Text = ("Snowwin · " + status)[..Math.Min(63, 10 + status.Length)];
+    }
+
+    private void Notify(string text)
+    {
+        if (tray is not null)
+        {
+            tray.BalloonTipTitle = "Snowwin";
+            tray.BalloonTipText = text;
+            tray.ShowBalloonTip(5000);
+        }
+    }
+
+    private async Task RunSmokeTestAsync()
+    {
+        try
+        {
+            var foreground = NativeWindows.GetForegroundWindow();
+            StartSnow(new SnowEvent(10, 2));
+            await Task.Delay(1500);
+            var windows = overlays.Select(overlay =>
+            {
+                var styles = NativeWindows.GetWindowLong(overlay.Handle, NativeWindows.ExtendedStyle);
+                NativeWindows.GetWindowRect(overlay.Handle, out var bounds);
+                var expected = overlay.Screen.Bounds;
+                return new
+                {
+                    monitor = overlay.Screen.DeviceName,
+                    clickThrough = (styles & NativeWindows.RequiredStyles) == NativeWindows.RequiredStyles,
+                    boundsMatch = bounds.Left == expected.Left && bounds.Top == expected.Top
+                        && bounds.Right == expected.Right && bounds.Bottom == expected.Bottom,
+                    frames = overlay.Surface.FrameCount
+                };
+            }).ToArray();
+            var passed = windows.Length == Forms.Screen.AllScreens.Length && windows.Length > 0
+                && windows.All(window => window.clickThrough && window.boundsMatch && window.frames > 0)
+                && NativeWindows.GetForegroundWindow() == foreground && tray?.Visible == true;
+            StopSnow();
+            var stopped = overlays.Count == 0 && !expiry.IsEnabled;
+            settings = new SnowSettings { SnowAnyway = true, Probability = 100 };
+            nextCheck = DateTimeOffset.UtcNow.AddSeconds(-1);
+            CheckSchedule(this, EventArgs.Empty);
+            var automaticSnow = overlays.Count > 0;
+            paused = true;
+            StopSnow();
+            nextCheck = DateTimeOffset.UtcNow.AddSeconds(-1);
+            CheckSchedule(this, EventArgs.Empty);
+            var pauseWorks = overlays.Count == 0;
+            var settingsTest = new SettingsWindow(new SnowSettings(), _ => { });
+            settingsTest.Show();
+            await Task.Delay(200);
+            var settingsShown = settingsTest.IsVisible;
+            var dpi = VisualTreeHelper.GetDpi(settingsTest);
+            var bitmap = new RenderTargetBitmap((int)(settingsTest.ActualWidth * dpi.DpiScaleX),
+                (int)(settingsTest.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+            bitmap.Render(settingsTest);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using (var image = File.Create(smokePath + ".png"))
+                encoder.Save(image);
+            settingsTest.Close();
+            var allPassed = passed && stopped && settingsShown && automaticSnow && pauseWorks;
+            File.WriteAllText(smokePath!, JsonSerializer.Serialize(new { passed = allPassed, stopped, settingsShown, automaticSnow, pauseWorks, windows }));
+            Shutdown(allPassed ? 0 : 1);
+        }
+        catch (Exception error)
+        {
+            File.WriteAllText(smokePath!, JsonSerializer.Serialize(new { passed = false, error = error.ToString() }));
+            Shutdown(1);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        shuttingDown = true;
+        schedule.Stop();
+        StopSnow();
+        settingsWindow?.Close();
+        SystemEvents.DisplaySettingsChanged -= DisplayChanged;
+        SystemEvents.SessionSwitch -= SessionChanged;
+        SystemEvents.PowerModeChanged -= PowerChanged;
+        foreach (var (signal, wait) in commands)
+        {
+            wait.Unregister(null);
+            signal.Dispose();
+        }
+        tray?.Dispose();
+        trayIcon?.Dispose();
+        weatherCancellation.Cancel();
+        weatherCancellation.Dispose();
+        http.Dispose();
+        mutex?.Dispose();
+        base.OnExit(e);
+    }
+}
