@@ -3,15 +3,18 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- punk.science palette: plastic ground, bone label, ink screen, Build Acid for selection and the primary action. -->
-        <SolidColorBrush x:Key="Plastic" Color="#D1CDC3" />
-        <SolidColorBrush x:Key="Bone" Color="#F2EFE7" />
-        <SolidColorBrush x:Key="Ink" Color="#17150F" />
-        <SolidColorBrush x:Key="InkRaised" Color="#2A2620" />
-        <SolidColorBrush x:Key="InkMuted" Color="#575148" />
+        <!-- punk.science brand system v1.0: ink + paper, with acid only for the build dots and the check mark. -->
+        <SolidColorBrush x:Key="Ink" Color="#0E0E10" />
+        <SolidColorBrush x:Key="InkHover" Color="#2A2A2E" />
+        <SolidColorBrush x:Key="Paper" Color="#F5F1EA" />
+        <SolidColorBrush x:Key="PaperHover" Color="#E8E3D9" />
         <SolidColorBrush x:Key="Acid" Color="#D6FF3F" />
-        <SolidColorBrush x:Key="ScreenText" Color="#DCD8CD" />
-        <FontFamily x:Key="Display">pack://application:,,,/Assets/#Michroma</FontFamily>
+        <SolidColorBrush x:Key="Muted" Color="#6B675F" />
+        <SolidColorBrush x:Key="ScreenMuted" Color="#9C9AA0" />
+        <SolidColorBrush x:Key="Rule" Color="#D9D2C6" />
+        <SolidColorBrush x:Key="Field" Color="#FFFFFF" />
+        <FontFamily x:Key="Mono">pack://application:,,,/Assets/#JetBrains Mono</FontFamily>
+        <FontFamily x:Key="Display">pack://application:,,,/Assets/#Bricolage Grotesque</FontFamily>
         <Style x:Key="Focus">
             <Setter Property="Control.Template">
                 <Setter.Value>
@@ -22,9 +25,9 @@
             </Setter>
         </Style>
         <Style TargetType="Button">
-            <Setter Property="FontFamily" Value="{StaticResource Display}" />
+            <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="20,11" />
+            <Setter Property="Padding" Value="20,10" />
             <Setter Property="Margin" Value="10,0,0,0" />
             <Setter Property="MinWidth" Value="100" />
             <Setter Property="Cursor" Value="Hand" />
@@ -36,13 +39,13 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                         BorderThickness="2" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                         BorderThickness="1.5" CornerRadius="4" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Face" Property="RenderTransform">
-                                    <Setter.Value><TranslateTransform Y="2" /></Setter.Value>
+                                    <Setter.Value><TranslateTransform Y="1" /></Setter.Value>
                                 </Setter>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -51,30 +54,31 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#1017150F" />
+                    <Setter Property="Background" Value="{StaticResource PaperHover}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="{StaticResource Acid}" />
+            <Setter Property="Background" Value="{StaticResource Ink}" />
+            <Setter Property="Foreground" Value="{StaticResource Paper}" />
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Bone}" />
+                    <Setter Property="Background" Value="{StaticResource InkHover}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style TargetType="TextBox">
             <Setter Property="Padding" Value="8,7" />
-            <Setter Property="Foreground" Value="{StaticResource Bone}" />
-            <Setter Property="Background" Value="{StaticResource InkRaised}" />
-            <Setter Property="BorderBrush" Value="#4A453C" />
-            <Setter Property="CaretBrush" Value="{StaticResource Acid}" />
-            <Setter Property="SelectionBrush" Value="{StaticResource Acid}" />
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Background" Value="{StaticResource Field}" />
+            <Setter Property="BorderBrush" Value="#CFC8BC" />
+            <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource Ink}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="4">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5" CornerRadius="4">
                             <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" VerticalAlignment="Center" />
                         </Border>
                     </ControlTemplate>
@@ -82,13 +86,14 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsKeyboardFocused" Value="True">
-                    <Setter Property="BorderBrush" Value="{StaticResource Acid}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Ink}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style TargetType="Label">
             <Setter Property="Foreground" Value="{StaticResource Ink}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Padding" Value="0,0,0,6" />
         </Style>
         <Style TargetType="CheckBox">
@@ -99,18 +104,18 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" Background="Transparent">
-                            <Border x:Name="Box" Width="20" Height="20" CornerRadius="4" BorderThickness="2"
-                             BorderBrush="{StaticResource Ink}" Background="{StaticResource Bone}" VerticalAlignment="Center">
-                                <Path x:Name="Tick" Data="M3.5,8.5 L7,12 L13.5,4.5" Stroke="{StaticResource Ink}" StrokeThickness="2.4" Visibility="Collapsed" />
+                            <Border x:Name="Box" Width="20" Height="20" CornerRadius="4" BorderThickness="1.5"
+                             BorderBrush="{StaticResource Ink}" Background="{StaticResource Field}" VerticalAlignment="Center">
+                                <Path x:Name="Tick" Data="M3.5,8.5 L7,12 L13.5,4.5" Stroke="{StaticResource Acid}" StrokeThickness="2.4" Visibility="Collapsed" />
                             </Border>
                             <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="#E3DFD5" />
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource PaperHover}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Acid}" />
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource Ink}" />
                                 <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
                             </Trigger>
                         </ControlTemplate.Triggers>

@@ -7,9 +7,10 @@ namespace Snowwin;
 
 internal static class Brand
 {
-    internal static readonly Color Bone = Color.FromArgb(0xF2, 0xEF, 0xE7);
-    internal static readonly Color Ink = Color.FromArgb(0x17, 0x15, 0x0F);
-    internal static readonly Color Acid = Color.FromArgb(0xD6, 0xFF, 0x3F);
+    internal static readonly Color Paper = Color.FromArgb(0xF5, 0xF1, 0xEA);
+    internal static readonly Color PaperHover = Color.FromArgb(0xE8, 0xE3, 0xD9);
+    internal static readonly Color Ink = Color.FromArgb(0x0E, 0x0E, 0x10);
+    internal static readonly Color Rule = Color.FromArgb(0xD9, 0xD2, 0xC6);
 
     internal static void OpenWebsite()
     {
@@ -22,24 +23,24 @@ internal sealed class BrandMenuRenderer() : Forms.ToolStripProfessionalRenderer(
 {
     protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
     {
-        e.TextColor = e.Item.Enabled ? Brand.Ink : Color.FromArgb(0x57, 0x51, 0x48);
+        e.TextColor = e.Item.Enabled ? Brand.Ink : Color.FromArgb(0x6B, 0x67, 0x5F);
         base.OnRenderItemText(e);
     }
 
     private sealed class BrandColors : Forms.ProfessionalColorTable
     {
-        public override Color ToolStripDropDownBackground => Brand.Bone;
-        public override Color ImageMarginGradientBegin => Brand.Bone;
-        public override Color ImageMarginGradientMiddle => Brand.Bone;
-        public override Color ImageMarginGradientEnd => Brand.Bone;
+        public override Color ToolStripDropDownBackground => Brand.Paper;
+        public override Color ImageMarginGradientBegin => Brand.Paper;
+        public override Color ImageMarginGradientMiddle => Brand.Paper;
+        public override Color ImageMarginGradientEnd => Brand.Paper;
         public override Color MenuBorder => Brand.Ink;
-        public override Color MenuItemBorder => Brand.Acid;
-        public override Color MenuItemSelected => Brand.Acid;
-        public override Color SeparatorDark => Brand.Ink;
-        public override Color SeparatorLight => Brand.Bone;
-        public override Color CheckBackground => Brand.Acid;
-        public override Color CheckSelectedBackground => Brand.Acid;
-        public override Color CheckPressedBackground => Brand.Acid;
+        public override Color MenuItemBorder => Brand.PaperHover;
+        public override Color MenuItemSelected => Brand.PaperHover;
+        public override Color SeparatorDark => Brand.Rule;
+        public override Color SeparatorLight => Brand.Paper;
+        public override Color CheckBackground => Brand.PaperHover;
+        public override Color CheckSelectedBackground => Brand.PaperHover;
+        public override Color CheckPressedBackground => Brand.PaperHover;
         public override Color ButtonSelectedBorder => Brand.Ink;
     }
 }
