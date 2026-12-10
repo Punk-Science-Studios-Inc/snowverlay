@@ -23,12 +23,16 @@ public partial class SettingsWindow : Window
         Anyway.IsChecked = settings.SnowAnyway;
         UpdateMode();
         var random = new Random(7);
-        for (var i = 0; i < 46; i++)
+        for (var i = 0; i < 70; i++)
         {
             var size = 2 + random.NextDouble() * 3.5;
-            var flake = new Ellipse { Width = size, Height = size, Fill = (Brush)FindResource("Bone"), Opacity = 0.2 + random.NextDouble() * 0.6 };
-            Canvas.SetLeft(flake, random.NextDouble() * 520);
-            Canvas.SetTop(flake, random.NextDouble() * 160);
+            var opacity = 0.2 + random.NextDouble() * 0.6;
+            var (x, y) = (random.NextDouble() * 520, random.NextDouble() * 160);
+            if (x < 310 && y is > 16 and < 164)
+                continue;
+            var flake = new Ellipse { Width = size, Height = size, Fill = (Brush)FindResource("Bone"), Opacity = opacity };
+            Canvas.SetLeft(flake, x);
+            Canvas.SetTop(flake, y);
             Snow.Children.Add(flake);
         }
     }
