@@ -28,6 +28,14 @@ in **both** implementations in the same change. Never update only one side.
 Platform-only work (tray, installer, Windows startup, lock/sleep handling,
 Quickshell wiring) may touch one side, but say so in the commit message.
 
+## Releases
+
+Both platforms ship from one version: `manifest.json`. To release, bump it, merge to
+`main`, then tag that exact HEAD `vX.Y.Z`. CI publishes the Windows installer and files
+the Omarchy marketplace update request for the same commit. Do not push to `main`
+while a marketplace update is pending; the marketplace rejects a request whose commit
+is no longer HEAD.
+
 ## Checks
 
 Run both before finishing; CI runs them on every push and pull request:

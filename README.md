@@ -129,8 +129,19 @@ with `dotnet format windows/Snowverlay.slnx`. `scripts/test-installer.ps1` is fo
 clean CI machines only.
 
 GitHub Actions runs the spec tests on Linux, then builds, tests, packages,
-installs, smoke-tests and uninstalls the Windows app. A `v1.2.3` tag that matches
-`manifest.json` publishes the Windows installer as a release.
+installs, smoke-tests and uninstalls the Windows app.
+
+### Releasing
+
+1. Bump `version` in `manifest.json` and merge to `main`.
+2. Tag the current `main` HEAD with the same version, for example `git tag v0.2.1 && git push origin v0.2.1`.
+
+The tag publishes the Windows installer as a GitHub release and files (or refreshes)
+a `[Verify]: Snowverlay` update request on the
+[Omarchy plugin marketplace](https://github.com/omacom/omarchy-plugin-marketplace),
+using the `OMARCHY_MARKETPLACE_TOKEN` secret. The marketplace accepts only the
+current `main` HEAD and publishes after a maintainer approves it, so avoid pushing to
+`main` until the update is published; if you must, tag the new HEAD to refresh the request.
 
 ## Licence
 
