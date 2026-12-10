@@ -5,3 +5,6 @@ artifacts/
 TestResults/
 *.user
 *.suo
+/.agents/
+/.codex/
+/.aws/
