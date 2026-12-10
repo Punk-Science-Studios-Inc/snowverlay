@@ -1,5 +1,5 @@
 param(
-    [string]$Version = (Get-Content -Raw (Join-Path $PSScriptRoot '../../manifest.json') | ConvertFrom-Json).version,
+    [string]$Version = (Get-Content -Raw (Join-Path $PSScriptRoot '../../omarchy/manifest.json') | ConvertFrom-Json).version,
     [switch]$Installer
 )
 $ErrorActionPreference = 'Stop'

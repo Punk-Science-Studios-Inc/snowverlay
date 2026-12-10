@@ -1,6 +1,6 @@
 namespace Snowverlay.Core;
 
-// Mirrors Snowfall.qml; constants must match spec/snowverlay.json. Coordinates use logical pixels.
+// Mirrors omarchy/Snowfall.qml; constants must match spec/snowverlay.json. Coordinates use logical pixels.
 public sealed class SnowSimulation
 {
     public const int MaxFlakes = 360;

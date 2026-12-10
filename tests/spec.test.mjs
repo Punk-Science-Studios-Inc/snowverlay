@@ -1,4 +1,4 @@
-// Runs the shared cases in spec/snowverlay.json against the Omarchy rules in Snow.js.
+// Runs the shared cases in spec/snowverlay.json against the Omarchy rules in omarchy/Snow.js.
 // Windows runs the same cases in windows/tests/Snowverlay.Core.Tests/SpecTests.cs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const spec = JSON.parse(readFileSync(new URL("spec/snowverlay.json", root), "utf8"));
-const source = readFileSync(new URL("Snow.js", root), "utf8").replace(/^\.pragma library$/m, "");
+const source = readFileSync(new URL("omarchy/Snow.js", root), "utf8").replace(/^\.pragma library$/m, "");
 const Snow = new Function(`${source}
 return { coldBelowCelsius, defaultProbability, defaultFrequencyMinutes, maximumFrequencyMinutes,
   settingsMaxLength, weatherTimeoutSeconds, weatherMaxBytes, preview, snowfallRange, simulation,

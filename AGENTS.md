@@ -3,7 +3,8 @@
 Snowverlay has two native implementations in one repository:
 
 - **Windows**: C#/WPF in `windows/` (`Snowverlay.Core` for rules, `Snowverlay` for UI and tray).
-- **Omarchy**: QML/JS at the repository root (`Snow.js`, `Brand.js`, `*.qml`, `manifest.json`).
+- **Omarchy**: QML/JS in `omarchy/` (`Snow.js`, `Brand.js`, `*.qml`, `manifest.json`).
+  `scripts/package-omarchy.sh` assembles it with the shared `i18n/`, fonts and licences.
 
 They share no runtime code. They are kept identical through shared files and tests.
 
@@ -18,15 +19,24 @@ in **both** implementations in the same change. Never update only one side.
    - Colours and brand values: `spec/brand.json`.
    - Settings window text: `i18n/en.json`.
    - Fonts: `assets/fonts/` (update the licences in `licenses/` and THIRD-PARTY-NOTICES.md).
-   - Version: `manifest.json` only.
+   - Version: `omarchy/manifest.json` only.
 2. Update Windows: `windows/src/Snowverlay.Core` (rules), `windows/src/Snowverlay/App.xaml`
    (colours), `SettingsWindow.xaml` and `.xaml.cs` (layout and copy).
-3. Update Omarchy: `Snow.js` (rules), `Brand.js` (colours), `Snowfall.qml`,
+3. Update Omarchy in `omarchy/`: `Snow.js` (rules), `Brand.js` (colours), `Snowfall.qml`,
    `SettingsWindow.qml`, `Service.qml`, `Overlay.qml`.
 4. Keep the settings windows visually matched: same order, spacing, sizes and copy.
 
 Platform-only work (tray, installer, Windows startup, lock/sleep handling,
 Quickshell wiring) may touch one side, but say so in the commit message.
+
+## Releases
+
+Both platforms ship from one version: `omarchy/manifest.json`. To release, bump it, merge
+to `main`, then tag that exact HEAD `vX.Y.Z`. CI publishes the Windows installer, pushes
+the packaged plugin to `Punk-Science-Studios-Inc/snowverlay-omarchy` and files the Omarchy
+marketplace update request for that package commit. The marketplace only sees the
+package repository, never the Windows code. Do not edit `snowverlay-omarchy` by hand;
+each release replaces its contents.
 
 ## Checks
 
