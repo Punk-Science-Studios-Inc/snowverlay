@@ -27,8 +27,8 @@ public partial class SettingsWindow : Window
         {
             var size = 2 + random.NextDouble() * 3.5;
             var opacity = 0.2 + random.NextDouble() * 0.6;
-            var (x, y) = (random.NextDouble() * 532, random.NextDouble() * 184);
-            if (x < 340 && y is > 16 and < 184)
+            var (x, y) = (random.NextDouble() * 532, random.NextDouble() * 150);
+            if (x < 340 && y is > 12 and < 150)
                 continue;
             var flake = new Ellipse { Width = size, Height = size, Fill = (Brush)FindResource("Paper"), Opacity = opacity };
             Canvas.SetLeft(flake, x);
