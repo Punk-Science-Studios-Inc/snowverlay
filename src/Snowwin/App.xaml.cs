@@ -113,8 +113,8 @@ public partial class App : Application
     private void CreateTray()
     {
         using var iconStream = GetResourceStream(new Uri("pack://application:,,,/Assets/snowwin.ico")).Stream;
-        trayIcon = new System.Drawing.Icon(iconStream);
-        var menu = new Forms.ContextMenuStrip();
+        trayIcon = new System.Drawing.Icon(iconStream, Forms.SystemInformation.SmallIconSize);
+        var menu = new Forms.ContextMenuStrip { Renderer = new BrandMenuRenderer() };
         statusItem = new Forms.ToolStripMenuItem { Enabled = false };
         menu.Items.Add(statusItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -147,6 +147,7 @@ public partial class App : Application
             catch (System.Security.SecurityException) { startupItem.Enabled = false; }
         };
         menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("A punk.science product…", null, (_, _) => Brand.OpenWebsite());
         menu.Items.Add("Exit", null, (_, _) => Dispatch(() => Shutdown()));
         tray = new Forms.NotifyIcon { Icon = trayIcon, Visible = true, ContextMenuStrip = menu, Text = "Snowwin" };
         tray.DoubleClick += (_, _) => Dispatch(ShowSettings);

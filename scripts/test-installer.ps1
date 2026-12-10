@@ -5,7 +5,7 @@ $installed = Join-Path $env:LOCALAPPDATA 'Programs/Snowwin/Snowwin.exe'
 if (Test-Path -LiteralPath $installed) { throw 'An existing Snowwin installation is present. Use a clean test environment.' }
 $setup = Start-Process -FilePath (Resolve-Path -LiteralPath $Installer).Path -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -WindowStyle Hidden -PassThru -Wait
 if ($setup.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $installed)) { throw 'Installer did not install Snowwin.' }
-& "$PSScriptRoot/smoke-test.ps1" -Executable $installed
+& "$PSScriptRoot/smoke-test.ps1" -Executable $installed -Screenshot (Join-Path $PSScriptRoot '../artifacts/test-results/settings-window.png')
 $running = Start-Process -FilePath $installed -ArgumentList '--background' -WindowStyle Hidden -PassThru
 Start-Sleep -Milliseconds 1000
 if ($running.HasExited) { throw 'The installed tray application exited during startup.' }

@@ -13,6 +13,9 @@ AppId={{649445C6-51DB-4F02-9486-466B3CA7C9AE}
 AppName=Snowwin
 AppVersion={#AppVersion}
 AppPublisher=Punk Science Studios Inc.
+AppPublisherURL=https://punkscience.ca
+AppSupportURL=https://github.com/Punk-Science-Studios-Inc/snowwin
+AppCopyright=Copyright (C) 2026 Punk Science Studios Inc.
 DefaultDirName={localappdata}\Programs\Snowwin
 DefaultGroupName=Snowwin
 DisableProgramGroupPage=yes
@@ -28,9 +31,17 @@ LicenseFile=..\LICENSE
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+WizardImageFile=wizard-202.png,wizard-336.png,wizard-534.png
+WizardSmallImageFile=wizard-small-58.png,wizard-small-97.png,wizard-small-159.png
+WizardImageBackColor=$0F1517
+DisableWelcomePage=no
 CloseApplications=yes
 RestartApplications=no
 SetupMutex=Local\PunkScience.Snowwin.Installer
+
+[Messages]
+WelcomeLabel1=Welcome to Snowwin
+WelcomeLabel2=A little winter for your Windows desktop, from punk.science.%n%nThis will install [name/ver] on your computer.
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -1,5 +1,9 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
 using Snowwin.Core;
 
 namespace Snowwin;
@@ -18,6 +22,15 @@ public partial class SettingsWindow : Window
         Frequency.Text = settings.FrequencyMinutes.ToString(CultureInfo.InvariantCulture);
         Anyway.IsChecked = settings.SnowAnyway;
         UpdateMode();
+        var random = new Random(7);
+        for (var i = 0; i < 46; i++)
+        {
+            var size = 2 + random.NextDouble() * 3.5;
+            var flake = new Ellipse { Width = size, Height = size, Fill = (Brush)FindResource("Bone"), Opacity = 0.2 + random.NextDouble() * 0.6 };
+            Canvas.SetLeft(flake, random.NextDouble() * 520);
+            Canvas.SetTop(flake, random.NextDouble() * 160);
+            Snow.Children.Add(flake);
+        }
     }
 
     private void ModeChanged(object sender, RoutedEventArgs e)
@@ -32,6 +45,12 @@ public partial class SettingsWindow : Window
         ModeHelp.Text = Anyway.IsChecked == true
             ? "Roll for snowfall at each interval, wherever you are."
             : "Below 5 °C, roll for snowfall at each check. Leave either coordinate blank to pause weather checks. Use decimal degrees, for example 44.65 and -63.57.";
+    }
+
+    private void WebsiteClicked(object sender, RequestNavigateEventArgs e)
+    {
+        Brand.OpenWebsite();
+        e.Handled = true;
     }
 
     private void CancelClicked(object sender, RoutedEventArgs e) => Close();
