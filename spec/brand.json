@@ -1,0 +1,28 @@
+{
+  "notes": [
+    "punk.science brand system v1.0 translated into a winter colour set.",
+    "Glacier is reserved for the three build dots and check marks.",
+    "Windows App.xaml and Brand.cs and Omarchy Brand.js must use these exact values."
+  ],
+  "colors": {
+    "Ink": "#0B1A2A",
+    "InkHover": "#1A2D42",
+    "Paper": "#EEF4F8",
+    "PaperHover": "#DCE9F2",
+    "Glacier": "#8CEBFF",
+    "Muted": "#4F6475",
+    "ScreenMuted": "#8FA6BA",
+    "Rule": "#C5D6E3",
+    "Field": "#FFFFFF",
+    "FieldBorder": "#B5C9D9",
+    "Error": "#B3261E",
+    "Flake": "#EFF8FF",
+    "Pile": "#E5F4FF",
+    "FlakeEdge": "#80405672"
+  },
+  "fonts": {
+    "ui": "JetBrains Mono",
+    "display": "Bricolage Grotesque"
+  },
+  "website": "https://punkscience.ca"
+}

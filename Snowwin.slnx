@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Snowwin.Core/Snowwin.Core.csproj" />
-    <Project Path="src/Snowwin/Snowwin.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Snowwin.Core.Tests/Snowwin.Core.Tests.csproj" />
-  </Folder>
-</Solution>

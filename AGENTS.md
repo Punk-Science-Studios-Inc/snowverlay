@@ -1,29 +1,55 @@
-# Repository Guidelines
+# Snowverlay agent guidelines
 
-## Project Status
+Snowverlay has two native implementations in one repository:
 
-This workspace is currently empty and has no Git metadata, application code, build configuration, or test suite. Treat the conventions below as starting guidelines. Update this document when the project gains a concrete language, framework, and development workflow.
+- **Windows**: C#/WPF in `windows/` (`Snowverlay.Core` for rules, `Snowverlay` for UI and tray).
+- **Omarchy**: QML/JS at the repository root (`Snow.js`, `Brand.js`, `*.qml`, `manifest.json`).
 
-## Project Structure & Module Organization
+They share no runtime code. They are kept identical through shared files and tests.
 
-Keep the repository root focused on project documentation and configuration. When adding implementation files, group related functionality into clearly named modules. Consider `src/` for source code, `tests/` for automated tests, and `assets/` for static resources when those directories fit the chosen stack. Create directories only when they contain relevant files.
+## Every change goes into both apps
 
-## Build, Test, and Development Commands
+Any change to behaviour, rules, constants, settings copy or branding must be made
+in **both** implementations in the same change. Never update only one side.
 
-No build, test, or local development commands are configured yet. When introducing tooling, document its prerequisites and exact commands in `README.md`, including how to install dependencies, run locally, build, and execute tests. Prefer repository scripts over commands that depend on undocumented machine configuration.
+1. Change the shared source first:
+   - Rules, limits, defaults, weather handling, snowfall maths: `spec/snowverlay.json`
+     (add or update cases for the new behaviour).
+   - Colours and brand values: `spec/brand.json`.
+   - Settings window text: `i18n/en.json`.
+   - Fonts: `assets/fonts/` (update the licences in `licenses/` and THIRD-PARTY-NOTICES.md).
+   - Version: `manifest.json` only.
+2. Update Windows: `windows/src/Snowverlay.Core` (rules), `windows/src/Snowverlay/App.xaml`
+   (colours), `SettingsWindow.xaml` and `.xaml.cs` (layout and copy).
+3. Update Omarchy: `Snow.js` (rules), `Brand.js` (colours), `Snowfall.qml`,
+   `SettingsWindow.qml`, `Service.qml`, `Overlay.qml`.
+4. Keep the settings windows visually matched: same order, spacing, sizes and copy.
 
-## Coding Style & Naming Conventions
+Platform-only work (tray, installer, Windows startup, lock/sleep handling,
+Quickshell wiring) may touch one side, but say so in the commit message.
 
-Follow the standard conventions of the selected language. Use consistent indentation and descriptive names within each module. Add formatter and linter configuration alongside the first implementation, and document how contributors run those tools. Avoid introducing competing formatting rules.
+## Checks
 
-## Testing Guidelines
+Run both before finishing; CI runs them on every push and pull request:
 
-No testing framework or coverage threshold is established. Add automated tests with the first testable functionality. Name tests after the behavior they verify, cover important failure cases, and keep tests deterministic. Document the test command before requesting review.
+- `node --test "tests/*.test.mjs"`: Omarchy rules against `spec/snowverlay.json`, plus
+  conformance checks that both apps use every colour in `spec/brand.json` and every
+  string in `i18n/en.json`.
+- `dotnet test windows/tests/Snowverlay.Core.Tests -c Release`: Windows rules against
+  the same spec cases.
 
-## Commit & Pull Request Guidelines
+If a check fails, fix the implementation that drifted; do not weaken the spec or tests
+to make one side pass.
 
-There is no Git history from which to infer commit conventions. Use concise, imperative commit subjects, such as `Add initial project configuration`. Keep changes focused. Pull requests should explain the purpose, summarize changes, list validation performed, and link relevant issues. Include screenshots for visible interface changes.
+## Style
 
-## Security & Configuration
+- C#: four-space indentation, PascalCase types and members, camelCase locals, file-scoped
+  namespaces. Format with `dotnet format windows/Snowverlay.slnx`.
+- QML/JS: two-space indentation; keep `.pragma library` in shared JS files.
+- Copy is Canadian English.
+- Commits: factual titles ("Fixes…", "Adds…") with a short bullet list of changes.
 
-Keep credentials and local secrets out of version control. Provide placeholder configuration examples and ignore generated output and machine-specific files when introducing tooling.
+## Security and configuration
+
+Keep credentials out of version control. Weather requests stay HTTPS-only, with a
+ten-second timeout, an 8 KiB cap and no redirects, on both platforms.
