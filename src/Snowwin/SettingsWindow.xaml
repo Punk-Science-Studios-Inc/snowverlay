@@ -1,11 +1,10 @@
 <Window x:Class="Snowwin.SettingsWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Snowwin · Settings" Width="580" SizeToContent="Height"
- MinWidth="480" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+ Title="Snowwin · Settings" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
  Background="{StaticResource Paper}" FontFamily="{StaticResource Mono}" FontSize="13" Foreground="{StaticResource Ink}"
  Icon="Assets/snowwin.ico">
-    <StackPanel Margin="24,24,24,18">
+    <StackPanel Width="532" Margin="24,24,24,18">
         <Border Background="{StaticResource Ink}" CornerRadius="4" Height="204">
             <Grid>
                 <Canvas x:Name="Snow" ClipToBounds="True" IsHitTestVisible="False" />
