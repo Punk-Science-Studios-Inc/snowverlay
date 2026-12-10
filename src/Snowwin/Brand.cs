@@ -7,10 +7,10 @@ namespace Snowwin;
 
 internal static class Brand
 {
-    internal static readonly Color Paper = Color.FromArgb(0xF5, 0xF1, 0xEA);
-    internal static readonly Color PaperHover = Color.FromArgb(0xE8, 0xE3, 0xD9);
-    internal static readonly Color Ink = Color.FromArgb(0x0E, 0x0E, 0x10);
-    internal static readonly Color Rule = Color.FromArgb(0xD9, 0xD2, 0xC6);
+    internal static readonly Color Paper = Color.FromArgb(0xEE, 0xF4, 0xF8);
+    internal static readonly Color PaperHover = Color.FromArgb(0xDC, 0xE9, 0xF2);
+    internal static readonly Color Ink = Color.FromArgb(0x0B, 0x1A, 0x2A);
+    internal static readonly Color Rule = Color.FromArgb(0xC5, 0xD6, 0xE3);
 
     internal static void OpenWebsite()
     {
@@ -23,7 +23,7 @@ internal sealed class BrandMenuRenderer() : Forms.ToolStripProfessionalRenderer(
 {
     protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
     {
-        e.TextColor = e.Item.Enabled ? Brand.Ink : Color.FromArgb(0x6B, 0x67, 0x5F);
+        e.TextColor = e.Item.Enabled ? Brand.Ink : Color.FromArgb(0x4F, 0x64, 0x75);
         base.OnRenderItemText(e);
     }
 

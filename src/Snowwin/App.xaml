@@ -3,15 +3,15 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- punk.science brand system v1.0: ink + paper, with acid only for the build dots and the check mark. -->
-        <SolidColorBrush x:Key="Ink" Color="#0E0E10" />
-        <SolidColorBrush x:Key="InkHover" Color="#2A2A2E" />
-        <SolidColorBrush x:Key="Paper" Color="#F5F1EA" />
-        <SolidColorBrush x:Key="PaperHover" Color="#E8E3D9" />
-        <SolidColorBrush x:Key="Acid" Color="#D6FF3F" />
-        <SolidColorBrush x:Key="Muted" Color="#6B675F" />
-        <SolidColorBrush x:Key="ScreenMuted" Color="#9C9AA0" />
-        <SolidColorBrush x:Key="Rule" Color="#D9D2C6" />
+        <!-- punk.science brand system v1.0 in a winter set: Polar Night for ink, Frost for paper, Glacier for the build dots and the check mark. -->
+        <SolidColorBrush x:Key="Ink" Color="#0B1A2A" />
+        <SolidColorBrush x:Key="InkHover" Color="#1A2D42" />
+        <SolidColorBrush x:Key="Paper" Color="#EEF4F8" />
+        <SolidColorBrush x:Key="PaperHover" Color="#DCE9F2" />
+        <SolidColorBrush x:Key="Glacier" Color="#8CEBFF" />
+        <SolidColorBrush x:Key="Muted" Color="#4F6475" />
+        <SolidColorBrush x:Key="ScreenMuted" Color="#8FA6BA" />
+        <SolidColorBrush x:Key="Rule" Color="#C5D6E3" />
         <SolidColorBrush x:Key="Field" Color="#FFFFFF" />
         <FontFamily x:Key="Mono">pack://application:,,,/Assets/#JetBrains Mono</FontFamily>
         <FontFamily x:Key="Display">pack://application:,,,/Assets/#Bricolage Grotesque</FontFamily>
@@ -71,7 +71,7 @@
             <Setter Property="Padding" Value="8,7" />
             <Setter Property="Foreground" Value="{StaticResource Ink}" />
             <Setter Property="Background" Value="{StaticResource Field}" />
-            <Setter Property="BorderBrush" Value="#CFC8BC" />
+            <Setter Property="BorderBrush" Value="#B5C9D9" />
             <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
             <Setter Property="SelectionBrush" Value="{StaticResource Ink}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -106,7 +106,7 @@
                         <StackPanel Orientation="Horizontal" Background="Transparent">
                             <Border x:Name="Box" Width="20" Height="20" CornerRadius="4" BorderThickness="1.5"
                              BorderBrush="{StaticResource Ink}" Background="{StaticResource Field}" VerticalAlignment="Center">
-                                <Path x:Name="Tick" Data="M3.5,8.5 L7,12 L13.5,4.5" Stroke="{StaticResource Acid}" StrokeThickness="2.4" Visibility="Collapsed" />
+                                <Path x:Name="Tick" Data="M3.5,8.5 L7,12 L13.5,4.5" Stroke="{StaticResource Glacier}" StrokeThickness="2.4" Visibility="Collapsed" />
                             </Border>
                             <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>

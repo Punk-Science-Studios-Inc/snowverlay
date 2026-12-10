@@ -13,16 +13,16 @@
                  Height="20" VerticalAlignment="Bottom" Margin="-1,0,-1,-1" />
                 <StackPanel Margin="28,26,28,0">
                     <StackPanel Orientation="Horizontal" AutomationProperties.Name="punk.science">
-                        <Ellipse Width="8" Height="8" Fill="{StaticResource Acid}" Margin="0,1,3,0" />
-                        <Ellipse Width="8" Height="8" Fill="{StaticResource Acid}" Opacity="0.6" Margin="0,1,3,0" />
-                        <Ellipse Width="8" Height="8" Fill="{StaticResource Acid}" Opacity="0.3" Margin="0,1,7,0" />
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource Glacier}" Margin="0,1,3,0" />
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource Glacier}" Opacity="0.6" Margin="0,1,3,0" />
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource Glacier}" Opacity="0.3" Margin="0,1,7,0" />
                         <TextBlock Text="punk.science" FontWeight="Bold" FontSize="16" Foreground="{StaticResource Paper}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Text="PRESENTS · A WINTER APP" FontSize="10" Foreground="{StaticResource ScreenMuted}" Margin="0,16,0,0" />
                     <TextBlock Text="Snowwin" FontFamily="{StaticResource Display}" FontWeight="ExtraBold" FontSize="46" Foreground="{StaticResource Paper}" Margin="-2,0,0,2" />
                     <TextBlock FontSize="12" Foreground="{StaticResource ScreenMuted}">
                         <Run Text="a little winter, wherever you work..." />
-                        <Run Text="✓" Foreground="{StaticResource Acid}" />
+                        <Run Text="✓" Foreground="{StaticResource Glacier}" />
                     </TextBlock>
                 </StackPanel>
             </Grid>
