@@ -3,6 +3,8 @@
 A little winter on your Windows desktop. Snowwin runs in the system tray and
 adds click-through snowfall across every connected monitor. It is a Windows
 port of [Snowmarchy](https://github.com/Punk-Science-Studios-Inc/snowmarchy).
+Snowwin is a [punk.science](https://punkscience.ca) product from Punk Science
+Studios Inc.
 
 ## Install and use
 
@@ -19,6 +21,7 @@ Right-click the snowflake in the system tray (it may be in the overflow menu):
 - **Pause automatic snowfall** stops snow and pauses checks until resumed or restarted.
 - **Settings** opens weather, chance, and frequency preferences. Double-click also opens settings.
 - **Start with Windows** toggles startup for the current user.
+- **A punk.science product…** opens punkscience.ca in your browser.
 - **Exit** closes the app and all overlays.
 
 Weather mode checks immediately after configuration, then every 1–1,440 minutes
@@ -38,7 +41,8 @@ Settings are stored atomically in `%LOCALAPPDATA%\Snowwin\settings.json`.
 Weather mode sends coordinates rounded to two decimal places to
 [Open-Meteo](https://open-meteo.com/) over HTTPS. Requests have a ten-second
 timeout, an 8 KiB response cap, and no redirects. No location discovery,
-telemetry, or other network features are included. Weather failures wait for
+telemetry, or other network features are included. The punk.science links
+only open your browser. Weather failures wait for
 the next interval. Uninstall from Windows Settings; preferences are retained.
 Delete the settings directory yourself to erase preferences and coordinates.
 

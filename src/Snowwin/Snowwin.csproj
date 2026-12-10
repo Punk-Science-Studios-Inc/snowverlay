@@ -13,6 +13,9 @@
   <ItemGroup>
     <ProjectReference Include="../Snowwin.Core/Snowwin.Core.csproj" />
     <Resource Include="Assets/snowwin.ico" />
+    <Resource Include="Assets/JetBrainsMono-Regular.ttf" />
+    <Resource Include="Assets/JetBrainsMono-Bold.ttf" />
+    <Resource Include="Assets/BricolageGrotesque-ExtraBold.ttf" />
     <Content Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../licenses/*.txt" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
