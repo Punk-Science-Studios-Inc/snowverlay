@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Snowverlay.Core/Snowverlay.Core.csproj" />
+    <Project Path="src/Snowverlay/Snowverlay.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Snowverlay.Core.Tests/Snowverlay.Core.Tests.csproj" />
+  </Folder>
+</Solution>
