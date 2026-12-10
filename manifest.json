@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.punk-science-studios-inc.snowmarchy",
   "name": "Snowmarchy",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": "Punk Science Studios Inc.",
   "license": "MIT",
   "description": "Weather-triggered snowfall across your Omarchy desktop.",

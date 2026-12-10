@@ -51,7 +51,7 @@ To end a snowfall early, run `omarchy-shell shell hide io.github.punk-science-st
 
 ## Data and network
 
-Snowmarchy stores the settings and any entered coordinates in `$XDG_CONFIG_HOME/snowmarchy.json`, defaulting to `~/.config/snowmarchy.json`. Weather mode rounds the coordinates to two decimal places and sends them to `https://api.open-meteo.com/v1/forecast` for the current temperature. The plugin invokes curl directly with HTTPS, a 10-second timeout and an 8 KiB response limit. It does not follow redirects.
+Snowmarchy stores the settings and any entered coordinates in `$XDG_CONFIG_HOME/snowmarchy.json`, defaulting to `~/.config/snowmarchy.json`. The file is owner-only (mode 0600), so other local accounts cannot read your coordinates. Snowmarchy creates it with those permissions before the first save and applies them on startup to files saved by earlier versions. Weather mode rounds the coordinates to two decimal places and sends them to `https://api.open-meteo.com/v1/forecast` for the current temperature. The plugin invokes curl directly with HTTPS, a 10-second timeout and an 8 KiB response limit. It does not follow redirects.
 
 ## Remove
 

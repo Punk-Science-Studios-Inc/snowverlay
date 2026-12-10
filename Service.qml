@@ -11,6 +11,8 @@ Item {
 
   property var settings: null
   property var pendingSettings: null
+  property string pendingText: ""
+  property bool lockedOnLoad: false
   property string requestedUrl: ""
   readonly property bool ready: shell !== null && manifest !== null
   readonly property bool localMode: ready && !!settings && settings.snowAnyway && settings.probability > 0
@@ -40,7 +42,13 @@ Item {
     }
 
     pendingSettings = next
-    preferences.setText(serialized)
+    pendingText = serialized
+    createSettings.running = true
+  }
+
+  function failSave() {
+    pendingSettings = null
+    settingsSaveFailed()
   }
 
   function checkWeather() {
@@ -76,7 +84,13 @@ Item {
     watchChanges: true
     printErrors: false
     atomicWrites: true
-    onLoaded: root.settings = Snow.settings(text())
+    onLoaded: {
+      root.settings = Snow.settings(text())
+      if (!root.lockedOnLoad) {
+        root.lockedOnLoad = true
+        lockSettings.running = true
+      }
+    }
     onLoadFailed: root.settings = null
     onFileChanged: {
       if (!root.pendingSettings)
@@ -87,9 +101,33 @@ Item {
       root.pendingSettings = null
       root.settingsSaved()
     }
-    onSaveFailed: {
-      root.pendingSettings = null
-      root.settingsSaveFailed()
+    onSaveFailed: root.failSave()
+  }
+
+  // Create the file before the first write and keep it owner-only (0600).
+  // QSaveFile keeps an existing file's permissions on each atomic save.
+  Process {
+    id: createSettings
+    command: ["/usr/bin/touch", root.settingsPath]
+    onExited: function(exitCode, exitStatus) {
+      if (exitCode === 0 && exitStatus === 0)
+        lockSettings.running = true
+      else
+        root.failSave()
+    }
+  }
+
+  Process {
+    id: lockSettings
+    command: ["/usr/bin/chmod", "600", root.settingsPath]
+    onExited: function(exitCode, exitStatus) {
+      if (!root.pendingSettings)
+        return
+
+      if (exitCode === 0 && exitStatus === 0)
+        preferences.setText(root.pendingText)
+      else
+        root.failSave()
     }
   }
 
