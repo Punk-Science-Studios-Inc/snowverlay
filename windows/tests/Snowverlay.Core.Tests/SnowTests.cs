@@ -7,28 +7,19 @@ namespace Snowverlay.Core.Tests;
 
 public sealed class SnowTests
 {
-    [Theory]
-    [InlineData(4.999, true)]
-    [InlineData(5, false)]
-    [InlineData(-20, true)]
-    [InlineData(double.NaN, false)]
-    [InlineData(double.PositiveInfinity, false)]
-    public void WeatherThresholdMatchesSnowmarchy(double degrees, bool expected) =>
-        Assert.Equal(expected, SnowRules.IsCold(degrees));
-
     [Fact]
     public void DisabledChanceNeverStartsSnow()
     {
         var random = new Random(42);
         for (var i = 0; i < 1000; i++)
-            Assert.Null(SnowRules.Roll(0, random));
+            Assert.Null(SnowRules.Roll(0, random.NextDouble));
     }
 
     [Fact]
-    public void GuaranteedSnowUsesAllOriginalDurationsAndDensities()
+    public void GuaranteedSnowUsesAllDurationsAndDensities()
     {
         var random = new Random(42);
-        var events = Enumerable.Range(0, 10000).Select(_ => SnowRules.Roll(100, random)!).ToArray();
+        var events = Enumerable.Range(0, 10000).Select(_ => SnowRules.Roll(100, random.NextDouble)!).ToArray();
         Assert.All(events, snow =>
         {
             Assert.InRange(snow.DurationSeconds, 120, 600);

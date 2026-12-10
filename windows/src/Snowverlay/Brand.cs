@@ -1,16 +1,24 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
+using System.Windows;
 using Forms = System.Windows.Forms;
 
 namespace Snowverlay;
 
 internal static class Brand
 {
-    internal static readonly Color Paper = Color.FromArgb(0xEE, 0xF4, 0xF8);
-    internal static readonly Color PaperHover = Color.FromArgb(0xDC, 0xE9, 0xF2);
-    internal static readonly Color Ink = Color.FromArgb(0x0B, 0x1A, 0x2A);
-    internal static readonly Color Rule = Color.FromArgb(0xC5, 0xD6, 0xE3);
+    internal static readonly Color Paper = FromResource("Paper");
+    internal static readonly Color PaperHover = FromResource("PaperHover");
+    internal static readonly Color Ink = FromResource("Ink");
+    internal static readonly Color Rule = FromResource("Rule");
+    internal static readonly Color Muted = FromResource("Muted");
+
+    private static Color FromResource(string key)
+    {
+        var color = ((System.Windows.Media.SolidColorBrush)Application.Current.Resources[key]).Color;
+        return Color.FromArgb(color.A, color.R, color.G, color.B);
+    }
 
     internal static void OpenWebsite()
     {
@@ -23,7 +31,7 @@ internal sealed class BrandMenuRenderer() : Forms.ToolStripProfessionalRenderer(
 {
     protected override void OnRenderItemText(Forms.ToolStripItemTextRenderEventArgs e)
     {
-        e.TextColor = e.Item.Enabled ? Brand.Ink : Color.FromArgb(0x4F, 0x64, 0x75);
+        e.TextColor = e.Item.Enabled ? Brand.Ink : Brand.Muted;
         base.OnRenderItemText(e);
     }
 

@@ -81,7 +81,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException)
         {
-            Error.Text = error.Message;
+            Error.Text = error is ArgumentException ? error.Message : "Could not save Snowverlay settings.";
             Error.Visibility = Visibility.Visible;
         }
     }

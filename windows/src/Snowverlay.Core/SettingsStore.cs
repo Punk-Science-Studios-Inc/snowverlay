@@ -10,15 +10,24 @@ public sealed class SettingsStore(string path)
         WriteIndented = true
     };
 
+    public const int MaxLength = 4096;
+
     public string Path { get; } = path;
 
     public SnowSettings Load()
     {
         if (!File.Exists(Path))
             return new SnowSettings();
-        if (new FileInfo(Path).Length > 4096)
+        if (new FileInfo(Path).Length > MaxLength)
             throw new InvalidDataException("The settings file exceeds 4 KiB.");
-        var settings = JsonSerializer.Deserialize<SnowSettings>(File.ReadAllText(Path), JsonOptions)
+        return Parse(File.ReadAllText(Path));
+    }
+
+    public static SnowSettings Parse(string text)
+    {
+        if (text.Length > MaxLength)
+            throw new InvalidDataException("The settings file exceeds 4 KiB.");
+        var settings = JsonSerializer.Deserialize<SnowSettings>(text, JsonOptions)
             ?? throw new InvalidDataException("The settings file is empty.");
         settings.Validate();
         return settings;

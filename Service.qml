@@ -20,7 +20,7 @@ Item {
   readonly property int frequencyInterval: (settings?.frequencyMinutes ?? Snow.defaultFrequencyMinutes) * 60 * 1000
   readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME")
     || Quickshell.env("HOME") + "/.config"
-  property string settingsPath: configHome + "/snowmarchy.json"
+  property string settingsPath: configHome + "/snowverlay.json"
 
   signal settingsSaved
   signal settingsSaveFailed
@@ -150,7 +150,8 @@ Item {
     id: weather
     command: [
       "/usr/bin/curl", "--disable", "--silent", "--fail", "--proto", "=https",
-      "--connect-timeout", "5", "--max-time", "10", "--max-filesize", "8192",
+      "--connect-timeout", "5", "--max-time", String(Snow.weatherTimeoutSeconds),
+      "--max-filesize", String(Snow.weatherMaxBytes),
       "--write-out", "\n%{http_code}", "--url", root.requestedUrl
     ]
     stdout: StdioCollector { id: response }

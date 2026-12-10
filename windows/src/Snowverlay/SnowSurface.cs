@@ -7,8 +7,8 @@ namespace Snowverlay;
 
 internal sealed class SnowSurface : FrameworkElement
 {
-    private static readonly SolidColorBrush FlakeBrush = FrozenBrush(0xef, 0xf8, 0xff);
-    private static readonly SolidColorBrush PileBrush = FrozenBrush(0xe5, 0xf4, 0xff);
+    private static readonly Brush FlakeBrush = FrozenBrush("Flake");
+    private static readonly Brush PileBrush = FrozenBrush("Pile");
     private static readonly Pen Edge = FrozenPen();
     private readonly int density;
     private readonly Stopwatch clock = new();
@@ -68,16 +68,11 @@ internal sealed class SnowSurface : FrameworkElement
         }
     }
 
-    private static SolidColorBrush FrozenBrush(byte red, byte green, byte blue)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
-        brush.Freeze();
-        return brush;
-    }
+    private static Brush FrozenBrush(string key) => (Brush)((Brush)Application.Current.Resources[key]).GetAsFrozen();
 
     private static Pen FrozenPen()
     {
-        var pen = new Pen(new SolidColorBrush(Color.FromArgb(128, 64, 86, 114)), 0.6);
+        var pen = new Pen(FrozenBrush("FlakeEdge"), 0.6);
         pen.Freeze();
         return pen;
     }

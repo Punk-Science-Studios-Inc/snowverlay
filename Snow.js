@@ -1,10 +1,26 @@
 .pragma library
 
+// Values and behaviour must match spec/snowverlay.json and windows/src/Snowverlay.Core.
+const coldBelowCelsius = 5
+const defaultProbability = 50
 const defaultFrequencyMinutes = 60
 const maximumFrequencyMinutes = 1440
+const settingsMaxLength = 4096
+const weatherTimeoutSeconds = 10
+const weatherMaxBytes = 8192
+const preview = { durationSeconds: 30, density: 2 }
+const snowfallRange = { minimumMinutes: 2, maximumMinutes: 10, densities: 3 }
+const simulation = {
+  maxFlakes: 360,
+  flakeWidthDivisor: 14,
+  spawnSeconds: 9,
+  maxFrameSeconds: 0.05,
+  pileMaxPixels: 5,
+  meltSeconds: 30
+}
 
 function settings(text) {
-  if (text.length > 4096)
+  if (text.length > settingsMaxLength)
     return null
 
   try {
@@ -12,8 +28,8 @@ function settings(text) {
     if (!value || typeof value !== "object" || Array.isArray(value))
       return null
 
-    const probability = value.probability === undefined ? 50 : value.probability
-    if (!Number.isFinite(probability) || probability < 0 || probability > 100)
+    const probability = value.probability === undefined ? defaultProbability : value.probability
+    if (!Number.isInteger(probability) || probability < 0 || probability > 100)
       return null
 
     const snowAnyway = value.snowAnyway === undefined ? false : value.snowAnyway
@@ -26,9 +42,14 @@ function settings(text) {
         || frequencyMinutes > maximumFrequencyMinutes)
       return null
 
+    const latitude = coordinate(value.latitude, 90)
+    const longitude = coordinate(value.longitude, 180)
+    if (latitude === undefined || longitude === undefined)
+      return null
+
     return {
-      latitude: coordinate(value.latitude, 90),
-      longitude: coordinate(value.longitude, 180),
+      latitude: latitude,
+      longitude: longitude,
       probability: probability,
       snowAnyway: snowAnyway,
       frequencyMinutes: frequencyMinutes
@@ -38,8 +59,11 @@ function settings(text) {
   }
 }
 
+// Returns null for a missing coordinate and undefined for an invalid one.
 function coordinate(value, max) {
-  return Number.isFinite(value) && Math.abs(value) <= max ? value : null
+  if (value === undefined || value === null)
+    return null
+  return Number.isFinite(value) && Math.abs(value) <= max ? value : undefined
 }
 
 function weatherUrl(settings) {
@@ -53,7 +77,7 @@ function weatherUrl(settings) {
 }
 
 function temperature(output) {
-  if (output.length > 8196 || !output.endsWith("\n200"))
+  if (output.length > weatherMaxBytes + 4 || !output.endsWith("\n200"))
     return NaN
 
   try {
@@ -67,16 +91,18 @@ function temperature(output) {
 }
 
 function isCold(degrees) {
-  return Number.isFinite(degrees) && degrees < 5
+  return Number.isFinite(degrees) && degrees < coldBelowCelsius
 }
 
 function snowfall(probability, random) {
   if (random() * 100 >= probability)
     return null
 
+  const minutes = snowfallRange.minimumMinutes + Math.floor(random()
+    * (snowfallRange.maximumMinutes - snowfallRange.minimumMinutes + 1))
   return {
-    durationSeconds: (2 + Math.floor(random() * 9)) * 60,
-    density: 1 + Math.floor(random() * 3)
+    durationSeconds: minutes * 60,
+    density: 1 + Math.floor(random() * snowfallRange.densities)
   }
 }
 
@@ -92,7 +118,6 @@ function wantsSettings(payload) {
 }
 
 function overlayOptions(payload) {
-  const preview = { durationSeconds: 30, density: 2 }
   if (typeof payload !== "string" || payload.length > 128)
     return preview
 
@@ -100,8 +125,9 @@ function overlayOptions(payload) {
     const value = JSON.parse(payload)
     if (value
         && Number.isInteger(value.durationSeconds)
-        && value.durationSeconds >= 30 && value.durationSeconds <= 600
-        && Number.isInteger(value.density) && value.density >= 1 && value.density <= 3)
+        && value.durationSeconds >= preview.durationSeconds
+        && value.durationSeconds <= snowfallRange.maximumMinutes * 60
+        && Number.isInteger(value.density) && value.density >= 1 && value.density <= snowfallRange.densities)
       return value
   } catch (error) {
     return preview

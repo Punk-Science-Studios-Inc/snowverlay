@@ -1,13 +1,16 @@
 import QtQuick
+import "Snow.js" as Snow
+import "Brand.js" as Brand
 
 Item {
   id: snow
 
   required property int density
 
-  readonly property int flakeLimit: Math.min(360, Math.ceil(width * density / 14))
-  readonly property int maxPileHeight: 5
-  readonly property real meltInterval: 30
+  readonly property int flakeLimit: Math.min(Snow.simulation.maxFlakes,
+    Math.ceil(width * density / Snow.simulation.flakeWidthDivisor))
+  readonly property int maxPileHeight: Snow.simulation.pileMaxPixels
+  readonly property real meltInterval: Snow.simulation.meltSeconds
   readonly property var pile: new Uint8Array(Math.ceil(width))
 
   property real spawnCredit: 0
@@ -42,7 +45,7 @@ Item {
       melt()
     }
 
-    spawnCredit += flakeLimit * seconds / 9
+    spawnCredit += flakeLimit * seconds / Snow.simulation.spawnSeconds
     let births = Math.floor(spawnCredit)
     spawnCredit -= births
 
@@ -79,7 +82,7 @@ Item {
 
   FrameAnimation {
     running: snow.visible && snow.width > 0 && snow.height > 0
-    onTriggered: snow.advance(Math.min(frameTime, 0.05))
+    onTriggered: snow.advance(Math.min(frameTime, Snow.simulation.maxFrameSeconds))
   }
 
   Canvas {
@@ -92,7 +95,7 @@ Item {
       const context = getContext("2d")
       const pile = snow.pile
       context.clearRect(0, 0, width, height)
-      context.fillStyle = "#e5f4ff"
+      context.fillStyle = Brand.pile
 
       let start = 0
       while (start < pile.length) {
@@ -123,8 +126,8 @@ Item {
     visible: falling
     height: width
     radius: width / 2
-    color: "#eff8ff"
-    border.color: "#80405672"
+    color: Brand.flake
+    border.color: Brand.flakeEdge
     border.width: 0.6
     antialiasing: true
   }

@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- punk.science brand system v1.0 in a winter set: Polar Night for ink, Frost for paper, Glacier for the build dots and the check mark. -->
+        <!-- Brand colours must match spec/brand.json; Glacier is only for the build dots and check marks. -->
         <SolidColorBrush x:Key="Ink" Color="#0B1A2A" />
         <SolidColorBrush x:Key="InkHover" Color="#1A2D42" />
         <SolidColorBrush x:Key="Paper" Color="#EEF4F8" />
@@ -13,6 +13,11 @@
         <SolidColorBrush x:Key="ScreenMuted" Color="#8FA6BA" />
         <SolidColorBrush x:Key="Rule" Color="#C5D6E3" />
         <SolidColorBrush x:Key="Field" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="FieldBorder" Color="#B5C9D9" />
+        <SolidColorBrush x:Key="Error" Color="#B3261E" />
+        <SolidColorBrush x:Key="Flake" Color="#EFF8FF" />
+        <SolidColorBrush x:Key="Pile" Color="#E5F4FF" />
+        <SolidColorBrush x:Key="FlakeEdge" Color="#80405672" />
         <FontFamily x:Key="Mono">pack://application:,,,/Assets/#JetBrains Mono</FontFamily>
         <FontFamily x:Key="Display">pack://application:,,,/Assets/#Bricolage Grotesque</FontFamily>
         <Style x:Key="Focus">
@@ -71,7 +76,7 @@
             <Setter Property="Padding" Value="8,7" />
             <Setter Property="Foreground" Value="{StaticResource Ink}" />
             <Setter Property="Background" Value="{StaticResource Field}" />
-            <Setter Property="BorderBrush" Value="#B5C9D9" />
+            <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}" />
             <Setter Property="CaretBrush" Value="{StaticResource Ink}" />
             <Setter Property="SelectionBrush" Value="{StaticResource Ink}" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />

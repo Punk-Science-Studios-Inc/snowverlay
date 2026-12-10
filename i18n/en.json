@@ -1,13 +1,20 @@
 {
-  "settings.title": "Snowmarchy settings",
-  "settings.snowAnyway": "Snow anyway",
-  "settings.localHelp": "Roll for snow at the set frequency without checking weather or location.",
-  "settings.weatherHelp": "Enter approximate coordinates to check Open-Meteo at the set frequency.",
+  "settings.title": "Snowverlay · Settings",
+  "settings.presents": "PRESENTS · A WINTER APP",
+  "settings.tagline": "a little winter, wherever you work...",
+  "settings.intro": "Snow falls across every monitor and lets your clicks through.",
+  "settings.snowAnyway": "Snow anyway, without checking the weather",
+  "settings.localHelp": "Roll for snowfall at each interval, wherever you are.",
+  "settings.weatherHelp": "Below 5 °C, roll for snowfall at each check. Leave either coordinate blank to pause weather checks. Use decimal degrees, for example 44.65 and -63.57.",
   "settings.latitude": "Latitude",
   "settings.longitude": "Longitude",
   "settings.probability": "Snow chance (%)",
-  "settings.frequency": "Snowfall frequency (minutes)",
-  "settings.save": "Save",
-  "settings.cancel": "Cancel",
-  "settings.saveFailed": "Could not save Snowmarchy settings."
+  "settings.frequency": "Check every (minutes)",
+  "settings.ranges": "Chance: 0–100%. Frequency: 1–1,440 minutes. Successful rolls bring 2–10 minutes of snow at a random density.",
+  "settings.privacy": "Weather mode sends your coordinates, rounded to two decimal places, to Open-Meteo for the current temperature. Snow anyway makes no weather requests.",
+  "settings.cancel": "CANCEL",
+  "settings.save": "SAVE",
+  "settings.saveFailed": "Could not save Snowverlay settings.",
+  "settings.footer": "SNOWVERLAY · A PUNK.SCIENCE PRODUCT",
+  "settings.website": "PUNKSCIENCE.CA"
 }

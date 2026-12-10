@@ -1,8 +1,15 @@
 namespace Snowverlay.Core;
 
-// Port of Snowmarchy's Snowfall.qml at 94ae4db. Coordinates use logical pixels.
+// Mirrors Snowfall.qml; constants must match spec/snowverlay.json. Coordinates use logical pixels.
 public sealed class SnowSimulation
 {
+    public const int MaxFlakes = 360;
+    public const int FlakeWidthDivisor = 14;
+    public const double SpawnSeconds = 9;
+    public const double MaxFrameSeconds = 0.05;
+    public const int PileMaxPixels = 5;
+    public const double MeltSeconds = 30;
+
     public sealed class Flake
     {
         public bool Falling { get; internal set; }
@@ -31,7 +38,7 @@ public sealed class SnowSimulation
         Height = height;
         this.random = random ?? Random.Shared;
         Pile = new byte[(int)Math.Ceiling(width)];
-        Flakes = Enumerable.Range(0, Math.Min(360, (int)Math.Ceiling(width * density / 14)))
+        Flakes = Enumerable.Range(0, Math.Min(MaxFlakes, (int)Math.Ceiling(width * density / FlakeWidthDivisor)))
             .Select(_ => new Flake()).ToArray();
     }
 
@@ -44,17 +51,17 @@ public sealed class SnowSimulation
     {
         if (!double.IsFinite(elapsedSeconds) || elapsedSeconds < 0)
             throw new ArgumentOutOfRangeException(nameof(elapsedSeconds));
-        var seconds = Math.Min(elapsedSeconds, 0.05);
+        var seconds = Math.Min(elapsedSeconds, MaxFrameSeconds);
         phase += seconds;
         meltElapsed += seconds;
-        if (meltElapsed >= 30)
+        if (meltElapsed >= MeltSeconds)
         {
-            meltElapsed -= 30;
+            meltElapsed -= MeltSeconds;
             for (var column = 0; column < Pile.Length; column++)
                 if (Pile[column] > 0)
                     Pile[column]--;
         }
-        spawnCredit += Flakes.Length * seconds / 9;
+        spawnCredit += Flakes.Length * seconds / SpawnSeconds;
         var births = (int)spawnCredit;
         spawnCredit -= births;
         foreach (var flake in Flakes)
@@ -71,7 +78,7 @@ public sealed class SnowSimulation
                 var depth = column >= 0 && column < Pile.Length ? Pile[column] : 0;
                 if (flake.Y + flake.Size >= Height - depth)
                 {
-                    if (column >= 0 && column < Pile.Length && Pile[column] < 5)
+                    if (column >= 0 && column < Pile.Length && Pile[column] < PileMaxPixels)
                         Pile[column]++;
                     flake.Falling = false;
                 }

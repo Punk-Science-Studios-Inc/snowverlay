@@ -5,6 +5,9 @@ namespace Snowverlay.Core;
 
 public sealed class WeatherClient(HttpClient client)
 {
+    public const int TimeoutSeconds = 10;
+    public const int MaxResponseBytes = 8192;
+
     public static Uri BuildUri(SnowSettings settings)
     {
         settings.Validate();
@@ -19,14 +22,14 @@ public sealed class WeatherClient(HttpClient client)
     public async Task<double> GetTemperatureAsync(SnowSettings settings, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
         using var response = await client.GetAsync(BuildUri(settings), HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         if (response.StatusCode != System.Net.HttpStatusCode.OK)
             throw new HttpRequestException("The weather service did not return HTTP 200.");
-        if (response.Content.Headers.ContentLength > 8192)
+        if (response.Content.Headers.ContentLength > MaxResponseBytes)
             throw new InvalidDataException("The weather response exceeds 8 KiB.");
         await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
-        var buffer = new byte[8193];
+        var buffer = new byte[MaxResponseBytes + 1];
         var length = 0;
         while (length < buffer.Length)
         {
@@ -35,7 +38,7 @@ public sealed class WeatherClient(HttpClient client)
                 break;
             length += count;
         }
-        if (length > 8192)
+        if (length > MaxResponseBytes)
             throw new InvalidDataException("The weather response exceeds 8 KiB.");
         using var json = JsonDocument.Parse(buffer.AsMemory(0, length));
         var root = json.RootElement;

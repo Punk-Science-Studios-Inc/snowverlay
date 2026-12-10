@@ -101,7 +101,7 @@ public partial class App : Application
         if (smokePath is not null)
             _ = RunSmokeTestAsync();
         else if (e.Args.Contains("--preview"))
-            StartSnow(new SnowEvent(30, 2));
+            StartSnow(SnowRules.Preview);
         else if (loadError || e.Args.Contains("--settings") || (!File.Exists(store.Path) && !e.Args.Contains("--background")))
         {
             ShowSettings();
@@ -211,7 +211,7 @@ public partial class App : Application
             }
             if (token.IsCancellationRequested || paused || sessionLocked || suspended || settingsWindow is not null || overlays.Count > 0)
                 return;
-            var snowfall = SnowRules.Roll(candidate.Probability, Random.Shared);
+            var snowfall = SnowRules.Roll(candidate.Probability, Random.Shared.NextDouble);
             if (snowfall is not null)
                 StartSnow(snowfall);
             else
@@ -232,7 +232,7 @@ public partial class App : Application
     private void PreviewSnow()
     {
         settingsWindow?.Close();
-        StartSnow(new SnowEvent(30, 2));
+        StartSnow(SnowRules.Preview);
     }
 
     private void StartSnow(SnowEvent snowfall)

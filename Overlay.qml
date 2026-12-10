@@ -71,7 +71,7 @@ Item {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      WlrLayershell.namespace: "snowmarchy"
+      WlrLayershell.namespace: "snowverlay"
 
       Snowfall {
         anchors.fill: parent

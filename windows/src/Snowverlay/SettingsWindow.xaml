@@ -27,7 +27,7 @@
             </Grid>
         </Border>
         <StackPanel Margin="0,16,0,0">
-            <TextBlock Text="Snowverlay lives in your system tray. Snow falls across all monitors and lets your clicks through." Margin="0,0,0,14" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
+            <TextBlock Text="Snow falls across every monitor and lets your clicks through." Margin="0,0,0,14" Foreground="{StaticResource Muted}" TextWrapping="Wrap" />
             <CheckBox x:Name="Anyway" Content="Snow anyway, without checking the weather" Margin="0,0,0,10" Checked="ModeChanged" Unchecked="ModeChanged" />
             <TextBlock x:Name="ModeHelp" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,12" />
             <Grid x:Name="Coordinates" Margin="0,0,0,12">
@@ -63,7 +63,7 @@
             <Border BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,0,0,14">
                 <TextBlock Text="Weather mode sends your coordinates, rounded to two decimal places, to Open-Meteo for the current temperature. Snow anyway makes no weather requests." TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" />
             </Border>
-            <TextBlock x:Name="Error" Foreground="#B3261E" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
+            <TextBlock x:Name="Error" Foreground="{StaticResource Error}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="CANCEL" IsCancel="True" Click="CancelClicked" />
                 <Button Content="SAVE" IsDefault="True" Click="SaveClicked" Style="{StaticResource PrimaryButton}" />

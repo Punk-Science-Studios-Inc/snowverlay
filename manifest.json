@@ -1,12 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.punk-science-studios-inc.snowmarchy",
-  "name": "Snowmarchy",
-  "version": "0.1.2",
+  "id": "io.github.punk-science-studios-inc.snowverlay",
+  "name": "Snowverlay",
+  "version": "0.2.0",
   "author": "Punk Science Studios Inc.",
   "license": "MIT",
-  "description": "Weather-triggered snowfall across your Omarchy desktop.",
-  "kinds": ["service", "overlay"],
+  "description": "Weather-triggered snowfall across your desktop, from punk.science.",
+  "kinds": [
+    "service",
+    "overlay"
+  ],
   "entryPoints": {
     "service": "Service.qml",
     "overlay": "Overlay.qml"
