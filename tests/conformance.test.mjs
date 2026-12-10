@@ -10,8 +10,8 @@ const brand = JSON.parse(read("spec/brand.json"));
 const strings = JSON.parse(read("i18n/en.json"));
 const windowsXaml = read("windows/src/Snowverlay/App.xaml");
 const windowsSettings = read("windows/src/Snowverlay/SettingsWindow.xaml") + read("windows/src/Snowverlay/SettingsWindow.xaml.cs");
-const omarchyBrand = read("Brand.js");
-const omarchySettings = read("SettingsWindow.qml");
+const omarchyBrand = read("omarchy/Brand.js");
+const omarchySettings = read("omarchy/SettingsWindow.qml");
 const camel = key => key[0].toLowerCase() + key.slice(1);
 
 test("Windows uses every brand colour from spec/brand.json", () => {

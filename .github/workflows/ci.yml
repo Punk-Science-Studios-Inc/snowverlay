@@ -33,7 +33,7 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Resolve version
         run: |
-          $version = (Get-Content -Raw ../manifest.json | ConvertFrom-Json).version
+          $version = (Get-Content -Raw ../omarchy/manifest.json | ConvertFrom-Json).version
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
             throw "Release tag $env:GITHUB_REF_NAME must match manifest.json version v$version."
           }
@@ -59,9 +59,9 @@ jobs:
           path: windows/artifacts/test-results/*
           if-no-files-found: ignore
 
-  marketplace:
-    # Files or refreshes the Omarchy marketplace update request for a release tag.
-    # The marketplace accepts only the current default-branch HEAD and publishes after maintainer approval.
+  omarchy:
+    # Publishes the packaged Omarchy plugin to snowverlay-omarchy, so the marketplace never sees
+    # the Windows code, then files or refreshes the marketplace update request for that commit.
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [spec, build]
     runs-on: ubuntu-latest
@@ -69,22 +69,47 @@ jobs:
     permissions:
       contents: read
     env:
-      GH_TOKEN: ${{ secrets.OMARCHY_MARKETPLACE_TOKEN }}
+      DIST_REPO: Punk-Science-Studios-Inc/snowverlay-omarchy
       MARKETPLACE: omacom/omarchy-plugin-marketplace
       PLUGIN_ID: io.github.punk-science-studios-inc.snowverlay
       TITLE: "[Verify]: Snowverlay"
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ env.DIST_REPO }}
+          ssh-key: ${{ secrets.OMARCHY_DEPLOY_KEY }}
+          path: dist
+          fetch-depth: 0
+      - name: Publish package
+        id: publish
+        run: |
+          set -euo pipefail
+          scripts/package-omarchy.sh dist
+          cd dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Snowverlay $GITHUB_REF_NAME" -m "Published from $GITHUB_REPOSITORY@$GITHUB_SHA"
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$GITHUB_REF_NAME" >/dev/null; then
+            git tag "$GITHUB_REF_NAME"
+          elif [ "$(git rev-parse "$GITHUB_REF_NAME^{commit}")" != "$(git rev-parse HEAD)" ]; then
+            echo "::error::$DIST_REPO already has $GITHUB_REF_NAME on a different commit."
+            exit 1
+          fi
+          git push origin HEAD:main "refs/tags/$GITHUB_REF_NAME"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Request marketplace update
+        env:
+          GH_TOKEN: ${{ secrets.OMARCHY_MARKETPLACE_TOKEN }}
+          TARGET: ${{ steps.publish.outputs.sha }}
         run: |
           set -euo pipefail
           if [ -z "$GH_TOKEN" ]; then
             echo "::warning::OMARCHY_MARKETPLACE_TOKEN is not set; skipping the Omarchy marketplace update."
             exit 0
-          fi
-          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq .sha)"
-          if [ "$head" != "$GITHUB_SHA" ]; then
-            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not the default-branch HEAD ($head). Tag the current HEAD."
-            exit 1
           fi
           listed="$(curl -fsSL "https://raw.githubusercontent.com/$MARKETPLACE/main/site/catalog.json" \
             | jq --arg id "$PLUGIN_ID" '[.plugins[] | select(.id == $id)] | length')"
@@ -103,11 +128,11 @@ jobs:
 
           ### Repository URL
 
-          https://github.com/$GITHUB_REPOSITORY
+          https://github.com/$DIST_REPO
 
           ### Target commit
 
-          $GITHUB_SHA
+          $TARGET
 
           ### Verification acknowledgment
 
@@ -121,7 +146,7 @@ jobs:
             --json number,title --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")"
           if [ -n "$existing" ]; then
             gh issue edit "$existing" -R "$MARKETPLACE" --body-file body.md
-            echo "Updated $MARKETPLACE#$existing to $GITHUB_SHA ($GITHUB_REF_NAME)."
+            echo "Updated $MARKETPLACE#$existing to $TARGET ($GITHUB_REF_NAME)."
           else
             gh issue create -R "$MARKETPLACE" --title "$TITLE" --body-file body.md
           fi

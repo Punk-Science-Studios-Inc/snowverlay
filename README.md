@@ -10,7 +10,8 @@ It ships for two platforms from this repository, with shared rules, copy and
 branding:
 
 - **Windows**: a system tray app with an installer (`windows/`).
-- **Omarchy**: a shell plugin (the repository root: `manifest.json` and the QML files).
+- **Omarchy**: a shell plugin (`omarchy/`), published to
+  [snowverlay-omarchy](https://github.com/Punk-Science-Studios-Inc/snowverlay-omarchy).
 
 ## How snowfall is decided
 
@@ -60,15 +61,13 @@ folder.
 Requires Omarchy 4.5 or newer with the Quattro shell. Weather mode uses
 `/usr/bin/curl` (8.4 or newer).
 
-Run `omarchy plugin add https://github.com/Punk-Science-Studios-Inc/snowverlay --enable`.
+Run `omarchy plugin add https://github.com/Punk-Science-Studios-Inc/snowverlay-omarchy --enable`.
 To try a local checkout, run these commands from its root:
 
 ```sh
 plugin=io.github.punk-science-studios-inc.snowverlay
 destination="$HOME/.config/omarchy/plugins/$plugin"
-mkdir -p "$destination"
-cp manifest.json Service.qml Overlay.qml SettingsWindow.qml Snowfall.qml Snow.js Brand.js "$destination/"
-cp -R i18n assets "$destination/"
+scripts/package-omarchy.sh "$destination"
 omarchy-shell shell rescanPlugins
 omarchy plugin enable "$plugin"
 ```
@@ -105,7 +104,7 @@ The two apps are separate native implementations kept in step by shared files:
 - `spec/brand.json`: the winter punk.science colours.
 - `i18n/en.json`: settings window copy for both apps.
 - `assets/fonts/`: JetBrains Mono and Bricolage Grotesque, used by both apps.
-- `manifest.json`: the version for both apps.
+- `omarchy/manifest.json`: the version for both apps.
 
 Read [AGENTS.md](AGENTS.md) before changing behaviour, copy or branding.
 
@@ -133,15 +132,17 @@ installs, smoke-tests and uninstalls the Windows app.
 
 ### Releasing
 
-1. Bump `version` in `manifest.json` and merge to `main`.
+1. Bump `version` in `omarchy/manifest.json` and merge to `main`.
 2. Tag the current `main` HEAD with the same version, for example `git tag v0.2.1 && git push origin v0.2.1`.
 
-The tag publishes the Windows installer as a GitHub release and files (or refreshes)
-a `[Verify]: Snowverlay` update request on the
-[Omarchy plugin marketplace](https://github.com/omacom/omarchy-plugin-marketplace),
-using the `OMARCHY_MARKETPLACE_TOKEN` secret. The marketplace accepts only the
-current `main` HEAD and publishes after a maintainer approves it, so avoid pushing to
-`main` until the update is published; if you must, tag the new HEAD to refresh the request.
+The tag publishes the Windows installer as a GitHub release. It also runs
+`scripts/package-omarchy.sh` and pushes the result to
+[snowverlay-omarchy](https://github.com/Punk-Science-Studios-Inc/snowverlay-omarchy)
+(deploy key secret `OMARCHY_DEPLOY_KEY`), so the Omarchy marketplace never sees the
+Windows code. It then files (or refreshes) a `[Verify]: Snowverlay` update request on
+the [Omarchy plugin marketplace](https://github.com/omacom/omarchy-plugin-marketplace)
+for that package commit, using the `OMARCHY_MARKETPLACE_TOKEN` secret. A maintainer
+approves each update before it is published.
 
 ## Licence
 

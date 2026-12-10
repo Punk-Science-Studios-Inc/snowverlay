@@ -1,6 +1,6 @@
 namespace Snowverlay.Core;
 
-// Values and behaviour must match spec/snowverlay.json and Snow.js.
+// Values and behaviour must match spec/snowverlay.json and omarchy/Snow.js.
 public sealed record SnowSettings
 {
     public const int DefaultProbability = 50;
