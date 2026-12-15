@@ -62,13 +62,17 @@ It opens the settings window from **Setup → Plugins → Snowverlay**.
 - **Frequency** defaults to 60 minutes; enter a whole number from 1 to 1,440.
 - **Snow chance** defaults to 50%; 0% disables automatic snow. A successful roll picks
   2–10 minutes of snow and one of three densities.
+- **When snow ends**, flakes already falling land, then the snow fades out over three
+  seconds. Hiding the plugin ends it at once.
 
 ## Data and network
 
 Settings and any entered coordinates are stored in `$XDG_CONFIG_HOME/snowverlay.json`,
-defaulting to `~/.config/snowverlay.json`. The file is owner-only (mode 0600): Snowverlay
-creates it with those permissions before the first save and applies them on startup to
-existing files. Weather mode rounds coordinates to two decimal places and sends them to
+defaulting to `~/.config/snowverlay.json`. The file is owner-only (mode 0600): each save
+writes a new 0600 file and renames it into place, and a valid file with other permissions is
+rewritten that way on startup. Snowverlay never follows links for this file: it reads and
+saves it only if it is a regular file you own (or absent), and ignores files over 4 KiB
+without reading them. Weather mode rounds coordinates to two decimal places and sends them to
 `https://api.open-meteo.com/v1/forecast` for the current temperature, using curl directly
 with HTTPS, a 10-second timeout, an 8 KiB response limit and no redirects. No location
 discovery, telemetry or other network features are included; the punk.science link only

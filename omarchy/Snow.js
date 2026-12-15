@@ -16,8 +16,37 @@ const simulation = {
   spawnSeconds: 9,
   maxFrameSeconds: 0.05,
   pileMaxPixels: 5,
-  meltSeconds: 30
+  meltSeconds: 30,
+  drainMaxSeconds: 15,
+  fadeSeconds: 3
 }
+
+// Shell scripts for the settings file, run as /usr/bin/sh -c SCRIPT snowverlay PATH ARG.
+// Neither follows links: the file must be a regular file owned by the user, or absent.
+// Read: ARG is settingsMaxLength. Prints the file without reading past ARG + 1 bytes.
+// Exit 3 = absent; 4 = unsafe, too large or unreadable; 10 = read, but not owner-only (0600).
+const readSettingsScript = [
+  'p=$1 max=$2',
+  'if [ ! -e "$p" ] && [ ! -L "$p" ]; then exit 3; fi',
+  'if [ -L "$p" ] || [ ! -f "$p" ] || [ ! -O "$p" ]; then exit 4; fi',
+  'info=$(/usr/bin/stat -c "%s %a" -- "$p") || exit 4',
+  '[ "${info% *}" -le "$max" ] || exit 4',
+  '/usr/bin/dd if="$p" iflag=nofollow,nonblock bs=$((max + 1)) count=1 status=none || exit 4',
+  '[ "${info#* }" = 600 ] || exit 10'
+].join("\n")
+// Save: ARG is the new contents. Writes a new owner-only file beside PATH, then renames it
+// over PATH, so no existing file's permissions are changed. Exit 4 = unsafe; 1 = failed.
+const saveSettingsScript = [
+  'p=$1',
+  'if [ -e "$p" ] || [ -L "$p" ]; then',
+  '  if [ -L "$p" ] || [ ! -f "$p" ] || [ ! -O "$p" ]; then exit 4; fi',
+  'fi',
+  'umask 077',
+  't=$(/usr/bin/mktemp -- "$p.XXXXXX") || exit 1',
+  'if printf "%s" "$2" > "$t" && /usr/bin/sync -- "$t" && /usr/bin/mv -fT -- "$t" "$p"; then exit 0; fi',
+  '/usr/bin/rm -f -- "$t"',
+  'exit 1'
+].join("\n")
 
 function settings(text) {
   if (text.length > settingsMaxLength)

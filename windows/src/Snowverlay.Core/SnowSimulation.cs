@@ -9,6 +9,8 @@ public sealed class SnowSimulation
     public const double MaxFrameSeconds = 0.05;
     public const int PileMaxPixels = 5;
     public const double MeltSeconds = 30;
+    public const double DrainMaxSeconds = 15;
+    public const double FadeSeconds = 3;
 
     public sealed class Flake
     {
@@ -25,6 +27,8 @@ public sealed class SnowSimulation
     private double spawnCredit;
     private double meltElapsed;
     private double phase;
+    private double endElapsed;
+    private double fadeElapsed;
 
     public SnowSimulation(double width, double height, int density, Random? random = null)
     {
@@ -46,6 +50,12 @@ public sealed class SnowSimulation
     public double Height { get; }
     public byte[] Pile { get; }
     public Flake[] Flakes { get; }
+    public bool Ending { get; private set; }
+    public double Opacity => Math.Clamp(1 - fadeElapsed / FadeSeconds, 0, 1);
+    public bool Finished => Ending && fadeElapsed >= FadeSeconds;
+
+    // Stops new flakes. Falling flakes land, then the snow fades out (see Finished).
+    public void End() => Ending = true;
 
     public void Advance(double elapsedSeconds)
     {
@@ -61,9 +71,13 @@ public sealed class SnowSimulation
                 if (Pile[column] > 0)
                     Pile[column]--;
         }
-        spawnCredit += Flakes.Length * seconds / SpawnSeconds;
-        var births = (int)spawnCredit;
-        spawnCredit -= births;
+        var births = 0;
+        if (!Ending)
+        {
+            spawnCredit += Flakes.Length * seconds / SpawnSeconds;
+            births = (int)spawnCredit;
+            spawnCredit -= births;
+        }
         foreach (var flake in Flakes)
         {
             if (flake.Falling)
@@ -94,6 +108,12 @@ public sealed class SnowSimulation
                 flake.Falling = true;
                 births--;
             }
+        }
+        if (Ending)
+        {
+            endElapsed += seconds;
+            if (fadeElapsed > 0 || endElapsed >= DrainMaxSeconds || !Flakes.Any(flake => flake.Falling))
+                fadeElapsed = Math.Min(FadeSeconds, fadeElapsed + seconds);
         }
     }
 }

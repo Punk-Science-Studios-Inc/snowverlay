@@ -81,6 +81,32 @@ public sealed class SnowTests
     }
 
     [Fact]
+    public void EndingLetsFallingFlakesLandThenFadesOut()
+    {
+        var simulation = new SnowSimulation(1920, 1080, 3, new Random(42));
+        for (var i = 0; i < 60 * 5; i++)
+            simulation.Advance(1.0 / 60);
+        var falling = simulation.Flakes.Count(flake => flake.Falling);
+        Assert.True(falling > 0);
+        simulation.End();
+        var seconds = 0.0;
+        while (!simulation.Finished)
+        {
+            simulation.Advance(1.0 / 60);
+            seconds += 1.0 / 60;
+            var now = simulation.Flakes.Count(flake => flake.Falling);
+            Assert.True(now <= falling, "no new flakes start after End");
+            falling = now;
+            if (falling > 0)
+                Assert.Equal(1, simulation.Opacity);
+            Assert.True(seconds < SnowSimulation.DrainMaxSeconds + SnowSimulation.FadeSeconds + 0.1);
+        }
+        Assert.Equal(0, falling);
+        Assert.Equal(0, simulation.Opacity);
+        Assert.Contains(simulation.Pile, depth => depth > 0);
+    }
+
+    [Fact]
     public void SnowMeltsAndLongFramesAreClamped()
     {
         var simulation = new SnowSimulation(1, 1080, 1, new Random(42));

@@ -7,7 +7,7 @@ $Executable = (Resolve-Path -LiteralPath $Executable).Path
 $result = Join-Path $env:TEMP ('snowverlay-smoke-' + [guid]::NewGuid().ToString('N') + '.json')
 try {
     $process = Start-Process -FilePath $Executable -ArgumentList @('--smoke-test', "`"$result`"") -WindowStyle Hidden -PassThru
-    if (-not $process.WaitForExit(30000)) {
+    if (-not $process.WaitForExit(60000)) {
         $process.Kill()
         throw 'Snowverlay smoke test timed out.'
     }

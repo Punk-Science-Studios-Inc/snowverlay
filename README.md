@@ -23,6 +23,8 @@ branding:
 - **Frequency** defaults to 60 minutes; enter a whole number from 1 to 1,440.
 - **Snow chance** defaults to 50%; 0% disables automatic snow. A successful roll
   picks 2–10 minutes of snow and one of three densities.
+- **When snow ends**, flakes already falling land, then the snow fades out over three
+  seconds. Stopping snow yourself ends it at once.
 
 Weather mode rounds coordinates to two decimal places and sends them to
 [Open-Meteo](https://open-meteo.com/) over HTTPS, with a ten-second timeout, an
@@ -92,7 +94,8 @@ For a menu shortcut, add this entry inside `~/.config/omarchy/extensions/omarchy
 ```
 
 Settings are stored in `$XDG_CONFIG_HOME/snowverlay.json` (default
-`~/.config/snowverlay.json`) with owner-only permissions (0600). Remove the
+`~/.config/snowverlay.json`) with owner-only permissions (0600). It must be a regular
+file you own; links are not followed, and files over 4 KiB are ignored. Remove the
 plugin with `omarchy plugin remove io.github.punk-science-studios-inc.snowverlay`
 and delete that file to erase preferences and coordinates.
 

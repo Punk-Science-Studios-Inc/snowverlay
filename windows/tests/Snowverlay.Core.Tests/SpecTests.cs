@@ -42,6 +42,8 @@ public sealed class SpecTests
         Assert.Equal(SnowSimulation.MaxFrameSeconds, simulation.GetProperty("maxFrameSeconds").GetDouble());
         Assert.Equal(SnowSimulation.PileMaxPixels, simulation.GetProperty("pileMaxPixels").GetInt32());
         Assert.Equal(SnowSimulation.MeltSeconds, simulation.GetProperty("meltSeconds").GetDouble());
+        Assert.Equal(SnowSimulation.DrainMaxSeconds, simulation.GetProperty("drainMaxSeconds").GetDouble());
+        Assert.Equal(SnowSimulation.FadeSeconds, simulation.GetProperty("fadeSeconds").GetDouble());
     }
 
     [Fact]

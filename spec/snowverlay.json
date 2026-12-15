@@ -2,7 +2,8 @@
   "notes": [
     "Single source of truth for Snowverlay behaviour on every platform.",
     "Windows (windows/tests) and Omarchy (tests/) must both pass every case.",
-    "In text and body values, PAD<n> stands for n space characters."
+    "In text and body values, PAD<n> stands for n space characters.",
+    "When a snowfall reaches its end time, no new flakes start. Falling flakes land, then the overlay fades out over fadeSeconds. The fade starts after drainMaxSeconds even if flakes are still falling. Stopping snow by request is immediate."
   ],
   "rules": {
     "coldBelowCelsius": 5,
@@ -27,7 +28,9 @@
       "spawnSeconds": 9,
       "maxFrameSeconds": 0.05,
       "pileMaxPixels": 5,
-      "meltSeconds": 30
+      "meltSeconds": 30,
+      "drainMaxSeconds": 15,
+      "fadeSeconds": 3
     }
   },
   "cases": {

@@ -12,6 +12,8 @@ Item {
   property var service: null
   property bool showingSettings: false
   property bool snowing: false
+  property bool ending: false
+  property int endingScreens: 0
   readonly property bool opened: showingSettings || snowing
   property int density: 2
 
@@ -24,6 +26,7 @@ Item {
     }
 
     const options = Snow.overlayOptions(payloadJson)
+    stopEnding()
     showingSettings = false
     density = options.density
     expiry.interval = options.durationSeconds * 1000
@@ -33,6 +36,7 @@ Item {
 
   function close() {
     expiry.stop()
+    stopEnding()
     snowing = false
     showingSettings = false
   }
@@ -44,8 +48,35 @@ Item {
       close()
   }
 
+  // A snowfall that runs its time winds down on every screen, then the overlay is hidden.
+  // Hiding the plugin (stop, settings) stays immediate.
+  function end() {
+    endingScreens = Quickshell.screens.length
+    ending = true
+    endLimit.restart()
+  }
+
+  function stopEnding() {
+    ending = false
+    endLimit.stop()
+  }
+
+  function screenFinished() {
+    if (!ending)
+      return
+    endingScreens--
+    if (endingScreens <= 0)
+      dismiss()
+  }
+
   Timer {
     id: expiry
+    onTriggered: root.end()
+  }
+
+  Timer {
+    id: endLimit
+    interval: (Snow.simulation.drainMaxSeconds + Snow.simulation.fadeSeconds + 2) * 1000
     onTriggered: root.dismiss()
   }
 
@@ -76,6 +107,8 @@ Item {
       Snowfall {
         anchors.fill: parent
         density: root.density
+        ending: root.ending
+        onFinished: root.screenFinished()
       }
     }
   }
