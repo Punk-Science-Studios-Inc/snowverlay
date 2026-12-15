@@ -92,7 +92,8 @@ For a menu shortcut, add this entry inside `~/.config/omarchy/extensions/omarchy
 ```
 
 Settings are stored in `$XDG_CONFIG_HOME/snowverlay.json` (default
-`~/.config/snowverlay.json`) with owner-only permissions (0600). Remove the
+`~/.config/snowverlay.json`) with owner-only permissions (0600). It must be a regular
+file you own; links are not followed, and files over 4 KiB are ignored. Remove the
 plugin with `omarchy plugin remove io.github.punk-science-studios-inc.snowverlay`
 and delete that file to erase preferences and coordinates.
 

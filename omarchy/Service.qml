@@ -12,7 +12,8 @@ Item {
   property var settings: null
   property var pendingSettings: null
   property string pendingText: ""
-  property bool lockedOnLoad: false
+  property bool notifySave: false
+  property string savedText: ""
   property string requestedUrl: ""
   readonly property bool ready: shell !== null && manifest !== null
   readonly property bool localMode: ready && !!settings && settings.snowAnyway && settings.probability > 0
@@ -36,19 +37,19 @@ Item {
     }
 
     const serialized = JSON.stringify(next, null, 2) + "\n"
-    if (preferences.text() === serialized) {
+    if (savedText === serialized) {
       settingsSaved()
       return
     }
 
-    pendingSettings = next
-    pendingText = serialized
-    createSettings.running = true
+    writeSettings(next, serialized, true)
   }
 
-  function failSave() {
-    pendingSettings = null
-    settingsSaveFailed()
+  function writeSettings(next, serialized, notify) {
+    pendingSettings = next
+    pendingText = serialized
+    notifySave = notify
+    saveFile.running = true
   }
 
   function checkWeather() {
@@ -77,57 +78,43 @@ Item {
     }
   }
 
-  FileView {
-    id: preferences
+  // Reads and saves the settings file through Snow.js scripts that never follow links,
+  // never read more than settingsMaxLength + 1 bytes and only write new owner-only (0600) files.
+  Process {
+    id: loadFile
+    running: true
+    command: ["/usr/bin/sh", "-c", Snow.readSettingsScript, "snowverlay",
+      root.settingsPath, String(Snow.settingsMaxLength)]
+    stdout: StdioCollector { id: loaded }
 
-    path: root.settingsPath
-    watchChanges: true
-    printErrors: false
-    atomicWrites: true
-    onLoaded: {
-      root.settings = Snow.settings(text())
-      if (!root.lockedOnLoad) {
-        root.lockedOnLoad = true
-        lockSettings.running = true
+    onExited: function(exitCode, exitStatus) {
+      const read = exitStatus === 0 && (exitCode === 0 || exitCode === 10)
+      root.settings = read ? Snow.settings(loaded.text) : null
+      root.savedText = root.settings ? loaded.text : ""
+      // Rewrites a valid file that is not owner-only as a new 0600 file.
+      if (exitCode === 10 && root.settings && !root.pendingSettings)
+        root.writeSettings(root.settings, JSON.stringify(root.settings, null, 2) + "\n", false)
+    }
+  }
+
+  Process {
+    id: saveFile
+    command: ["/usr/bin/sh", "-c", Snow.saveSettingsScript, "snowverlay",
+      root.settingsPath, root.pendingText]
+
+    onExited: function(exitCode, exitStatus) {
+      const saved = exitCode === 0 && exitStatus === 0
+      if (saved) {
+        root.settings = root.pendingSettings
+        root.savedText = root.pendingText
       }
-    }
-    onLoadFailed: root.settings = null
-    onFileChanged: {
-      if (!root.pendingSettings)
-        reload()
-    }
-    onSaved: {
-      root.settings = root.pendingSettings
       root.pendingSettings = null
-      root.settingsSaved()
-    }
-    onSaveFailed: root.failSave()
-  }
-
-  // Create the file before the first write and keep it owner-only (0600).
-  // QSaveFile keeps an existing file's permissions on each atomic save.
-  Process {
-    id: createSettings
-    command: ["/usr/bin/touch", root.settingsPath]
-    onExited: function(exitCode, exitStatus) {
-      if (exitCode === 0 && exitStatus === 0)
-        lockSettings.running = true
-      else
-        root.failSave()
-    }
-  }
-
-  Process {
-    id: lockSettings
-    command: ["/usr/bin/chmod", "600", root.settingsPath]
-    onExited: function(exitCode, exitStatus) {
-      if (!root.pendingSettings)
-        return
-
-      if (exitCode === 0 && exitStatus === 0)
-        preferences.setText(root.pendingText)
-      else
-        root.failSave()
+      if (root.notifySave) {
+        if (saved)
+          root.settingsSaved()
+        else
+          root.settingsSaveFailed()
+      }
     }
   }
 
