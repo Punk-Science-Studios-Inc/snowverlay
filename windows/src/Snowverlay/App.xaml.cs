@@ -20,6 +20,10 @@ public partial class App : Application
     private readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false });
     private readonly DispatcherTimer schedule = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer expiry = new();
+    private readonly DispatcherTimer endLimit = new()
+    {
+        Interval = TimeSpan.FromSeconds(SnowSimulation.DrainMaxSeconds + SnowSimulation.FadeSeconds + 2)
+    };
     private Mutex? mutex;
     private Forms.NotifyIcon? tray;
     private System.Drawing.Icon? trayIcon;
@@ -93,7 +97,8 @@ public partial class App : Application
             nextCheck = DateTimeOffset.UtcNow.AddMinutes(settings.SnowAnyway ? settings.FrequencyMinutes : 0);
             schedule.Start();
         }
-        expiry.Tick += (_, _) => StopSnow();
+        expiry.Tick += (_, _) => EndSnow();
+        endLimit.Tick += (_, _) => StopSnow();
         SystemEvents.DisplaySettingsChanged += DisplayChanged;
         SystemEvents.SessionSwitch += SessionChanged;
         SystemEvents.PowerModeChanged += PowerChanged;
@@ -245,6 +250,7 @@ public partial class App : Application
         foreach (var screen in Forms.Screen.AllScreens)
         {
             var overlay = new OverlayWindow(screen, density);
+            overlay.Surface.Ended += (_, _) => Dispatch(StopSnowIfEnded);
             overlays.Add(overlay);
             overlay.Show();
         }
@@ -253,9 +259,26 @@ public partial class App : Application
         UpdateStatus("Snowing · " + overlays.Count + " monitor(s)");
     }
 
+    // Ends a snowfall that has run its time: falling flakes land, then each screen fades out.
+    private void EndSnow()
+    {
+        expiry.Stop();
+        foreach (var overlay in overlays)
+            overlay.Surface.End();
+        endLimit.Start();
+        StopSnowIfEnded();
+    }
+
+    private void StopSnowIfEnded()
+    {
+        if (endLimit.IsEnabled && overlays.All(overlay => overlay.Surface.Finished))
+            StopSnow();
+    }
+
     private void StopSnow()
     {
         expiry.Stop();
+        endLimit.Stop();
         foreach (var overlay in overlays)
             overlay.Close();
         overlays.Clear();
@@ -340,8 +363,16 @@ public partial class App : Application
             var passed = windows.Length == Forms.Screen.AllScreens.Length && windows.Length > 0
                 && windows.All(window => window.clickThrough && window.boundsMatch && window.frames > 0)
                 && NativeWindows.GetForegroundWindow() == foreground && tray?.Visible == true;
+            // A snowfall that runs its time lets flakes land and fades out before the end limit.
+            var windDown = System.Diagnostics.Stopwatch.StartNew();
+            EndSnow();
+            var keptForWindDown = overlays.Count > 0;
+            while (overlays.Count > 0 && windDown.Elapsed < endLimit.Interval + TimeSpan.FromSeconds(1))
+                await Task.Delay(100);
+            var endsGracefully = keptForWindDown && overlays.Count == 0 && windDown.Elapsed < endLimit.Interval;
+            StartSnow(new SnowEvent(10, 2));
             StopSnow();
-            var stopped = overlays.Count == 0 && !expiry.IsEnabled;
+            var stopped = overlays.Count == 0 && !expiry.IsEnabled && !endLimit.IsEnabled;
             settings = new SnowSettings { SnowAnyway = true, Probability = 100 };
             nextCheck = DateTimeOffset.UtcNow.AddSeconds(-1);
             CheckSchedule(this, EventArgs.Empty);
@@ -364,8 +395,8 @@ public partial class App : Application
             using (var image = File.Create(smokePath + ".png"))
                 encoder.Save(image);
             settingsTest.Close();
-            var allPassed = passed && stopped && settingsShown && automaticSnow && pauseWorks;
-            File.WriteAllText(smokePath!, JsonSerializer.Serialize(new { passed = allPassed, stopped, settingsShown, automaticSnow, pauseWorks, windows }));
+            var allPassed = passed && endsGracefully && stopped && settingsShown && automaticSnow && pauseWorks;
+            File.WriteAllText(smokePath!, JsonSerializer.Serialize(new { passed = allPassed, endsGracefully, windDownSeconds = windDown.Elapsed.TotalSeconds, stopped, settingsShown, automaticSnow, pauseWorks, windows }));
             Shutdown(allPassed ? 0 : 1);
         }
         catch (Exception error)

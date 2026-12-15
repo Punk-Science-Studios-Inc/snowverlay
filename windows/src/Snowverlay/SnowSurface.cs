@@ -14,6 +14,7 @@ internal sealed class SnowSurface : FrameworkElement
     private readonly Stopwatch clock = new();
     private TimeSpan previous;
     private SnowSimulation? simulation;
+    private bool ending;
 
     internal SnowSurface(int density)
     {
@@ -30,21 +31,41 @@ internal sealed class SnowSurface : FrameworkElement
             CompositionTarget.Rendering -= OnFrame;
             clock.Stop();
         };
-        SizeChanged += (_, _) => simulation = ActualWidth > 0 && ActualHeight > 0
-            ? new SnowSimulation(ActualWidth, ActualHeight, density) : null;
+        SizeChanged += (_, _) =>
+        {
+            simulation = ActualWidth > 0 && ActualHeight > 0
+                ? new SnowSimulation(ActualWidth, ActualHeight, density) : null;
+            if (ending)
+                simulation?.End();
+        };
     }
 
     internal int FrameCount { get; private set; }
+
+    // True once the snow has ended and faded out. A surface with no size has nothing to show.
+    internal bool Finished => ending && (simulation?.Finished ?? true);
+
+    internal event EventHandler? Ended;
+
+    internal void End()
+    {
+        ending = true;
+        simulation?.End();
+    }
 
     private void OnFrame(object? sender, EventArgs args)
     {
         var now = clock.Elapsed;
         if ((now - previous).TotalSeconds < 1.0 / 60)
             return;
+        var wasFinished = Finished;
         simulation?.Advance((now - previous).TotalSeconds);
         previous = now;
         FrameCount++;
+        Opacity = simulation?.Opacity ?? 1;
         InvalidateVisual();
+        if (Finished && !wasFinished)
+            Ended?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnRender(DrawingContext context)

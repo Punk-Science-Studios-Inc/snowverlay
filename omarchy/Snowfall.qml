@@ -6,6 +6,9 @@ Item {
   id: snow
 
   required property int density
+  // Set when the snowfall has run its time: no new flakes start, falling flakes land,
+  // then the snow fades out and finished() is emitted once.
+  property bool ending: false
 
   readonly property int flakeLimit: Math.min(Snow.simulation.maxFlakes,
     Math.ceil(width * density / Snow.simulation.flakeWidthDivisor))
@@ -16,6 +19,21 @@ Item {
   property real spawnCredit: 0
   property real meltElapsed: 0
   property real phase: 0
+  property real endElapsed: 0
+  property real fadeElapsed: 0
+  readonly property bool done: ending && fadeElapsed >= Snow.simulation.fadeSeconds
+
+  signal finished
+
+  opacity: Math.max(0, Math.min(1, 1 - fadeElapsed / Snow.simulation.fadeSeconds))
+  onEndingChanged: {
+    endElapsed = 0
+    fadeElapsed = 0
+  }
+  onDoneChanged: {
+    if (done)
+      finished()
+  }
 
   function settle(column) {
     if (column < 0 || column >= pile.length || pile[column] >= maxPileHeight)
@@ -45,10 +63,14 @@ Item {
       melt()
     }
 
-    spawnCredit += flakeLimit * seconds / Snow.simulation.spawnSeconds
-    let births = Math.floor(spawnCredit)
-    spawnCredit -= births
+    let births = 0
+    if (!ending) {
+      spawnCredit += flakeLimit * seconds / Snow.simulation.spawnSeconds
+      births = Math.floor(spawnCredit)
+      spawnCredit -= births
+    }
 
+    let anyFalling = false
     for (let i = 0; i < flakes.count; i++) {
       const flake = flakes.itemAt(i) as Flake
       if (flake.falling) {
@@ -77,6 +99,14 @@ Item {
         flake.falling = true
         births--
       }
+      if (flake.falling)
+        anyFalling = true
+    }
+
+    if (ending) {
+      endElapsed += seconds
+      if (fadeElapsed > 0 || endElapsed >= Snow.simulation.drainMaxSeconds || !anyFalling)
+        fadeElapsed = Math.min(Snow.simulation.fadeSeconds, fadeElapsed + seconds)
     }
   }
 

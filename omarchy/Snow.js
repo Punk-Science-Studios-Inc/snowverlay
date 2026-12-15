@@ -16,7 +16,9 @@ const simulation = {
   spawnSeconds: 9,
   maxFrameSeconds: 0.05,
   pileMaxPixels: 5,
-  meltSeconds: 30
+  meltSeconds: 30,
+  drainMaxSeconds: 15,
+  fadeSeconds: 3
 }
 
 // Shell scripts for the settings file, run as /usr/bin/sh -c SCRIPT snowverlay PATH ARG.

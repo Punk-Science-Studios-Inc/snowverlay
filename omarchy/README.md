@@ -62,6 +62,8 @@ It opens the settings window from **Setup → Plugins → Snowverlay**.
 - **Frequency** defaults to 60 minutes; enter a whole number from 1 to 1,440.
 - **Snow chance** defaults to 50%; 0% disables automatic snow. A successful roll picks
   2–10 minutes of snow and one of three densities.
+- **When snow ends**, flakes already falling land, then the snow fades out over three
+  seconds. Hiding the plugin ends it at once.
 
 ## Data and network
 
