@@ -34,29 +34,32 @@ punk.science links only open your browser.
 
 ## Windows
 
-Requires Windows 10 1809 or newer, or Windows 11, on x64. Download the installer
-from the **CI** Actions run (artifact **Snowverlay-windows-x64-installer**) or a
-tagged release, and run `Snowverlay-<version>-windows-x64-setup.exe`.
-Installation is per user and needs no administrator access or separate .NET
-installation. Builds are unsigned; Windows may show a SmartScreen prompt.
+Requires Windows 10 1809 or newer, or Windows 11, on x64. Get it from the
+Microsoft Store, which signs it and keeps it updated. Or download the free installer
+from a tagged release, or from the **CI** Actions run (artifact
+**Snowverlay-windows-x64-installer**), and run
+`Snowverlay-<version>-windows-x64-setup.exe`. Installation is per user and needs no
+administrator access or separate .NET installation. Installer builds are unsigned;
+Windows may show a SmartScreen prompt.
 
 Right-click the snowflake in the system tray (it may be in the overflow menu):
 
 - **Preview snowfall** starts 30 seconds of snow. **Stop snowfall** ends it.
 - **Pause automatic snowfall** stops snow and pauses checks until resumed or restarted.
 - **Settings** opens preferences. Double-click also opens settings.
-- **Start with Windows** toggles startup for the current user.
+- **Start with Windows** toggles startup for the current user. In the Store version,
+  Task Manager's **Startup apps** can also turn it off.
 - **A punk.science product…** opens punkscience.ca. **Exit** closes the app.
 
 Opening settings stops snow. Snow does not take focus, intercept clicks or appear
 in Alt+Tab. Display changes rebuild active overlays; lock and sleep stop
 snowfall. Exclusive fullscreen apps and security screens are outside the overlay
 guarantee. Command-line `--settings`, `--preview`, `--stop` and `--exit` control
-a running instance.
+a running instance; the Store version provides them as `snowverlay --settings` and so on.
 
 Settings are stored atomically in `%LOCALAPPDATA%\Snowverlay\settings.json`.
-Uninstall from Windows Settings; preferences are retained until you delete that
-folder.
+Uninstall from Windows Settings. The installer version keeps preferences until you
+delete that folder; removing the Store version deletes them. See [PRIVACY.md](PRIVACY.md).
 
 ## Omarchy
 
@@ -121,13 +124,13 @@ Windows (PowerShell, .NET 10 SDK; the app builds and runs on Windows):
 cd windows
 dotnet test tests/Snowverlay.Core.Tests -c Release
 dotnet run --project src/Snowverlay -- --settings
-./scripts/install-inno.ps1; ./scripts/build.ps1 -Installer
+./scripts/install-inno.ps1; ./scripts/build.ps1 -Installer -Msix   # -Msix needs the Windows SDK
 ./scripts/smoke-test.ps1
 ```
 
 `windows/src/Snowverlay.Core` holds settings, weather, rules and simulation;
 `windows/src/Snowverlay` holds the WPF renderer, tray and settings UI. Format
-with `dotnet format windows/Snowverlay.slnx`. `scripts/test-installer.ps1` is for
+with `dotnet format windows/Snowverlay.slnx`. `scripts/test-installer.ps1` and `scripts/test-msix.ps1` are for
 clean CI machines only.
 
 GitHub Actions runs the spec tests on Linux, then builds, tests, packages,
@@ -138,7 +141,9 @@ installs, smoke-tests and uninstalls the Windows app.
 1. Bump `version` in `omarchy/manifest.json` and merge to `main`.
 2. Tag the current `main` HEAD with the same version, for example `git tag v0.2.1 && git push origin v0.2.1`.
 
-The tag publishes the Windows installer as a GitHub release. It also runs
+The tag publishes the Windows installer as a GitHub release. CI also builds the
+Microsoft Store package (artifact **Snowverlay-windows-x64-msix**); upload it to the
+Partner Center submission by hand, using [windows/store/LISTING.md](windows/store/LISTING.md). It also runs
 `scripts/package-omarchy.sh` and pushes the result to
 [snowverlay-omarchy](https://github.com/Punk-Science-Studios-Inc/snowverlay-omarchy)
 (deploy key secret `OMARCHY_DEPLOY_KEY`), so the Omarchy marketplace never sees the

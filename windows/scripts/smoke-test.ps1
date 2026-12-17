@@ -1,10 +1,12 @@
 param(
     [string]$Executable = "$PSScriptRoot/../artifacts/publish/Snowverlay.exe",
-    [string]$Screenshot
+    [string]$Screenshot,
+    # Store builds write AppData files to a private package folder, so they need a path outside AppData.
+    [string]$WorkDirectory = $env:TEMP
 )
 $ErrorActionPreference = 'Stop'
 $Executable = (Resolve-Path -LiteralPath $Executable).Path
-$result = Join-Path $env:TEMP ('snowverlay-smoke-' + [guid]::NewGuid().ToString('N') + '.json')
+$result = Join-Path $WorkDirectory ('snowverlay-smoke-' + [guid]::NewGuid().ToString('N') + '.json')
 try {
     $process = Start-Process -FilePath $Executable -ArgumentList @('--smoke-test', "`"$result`"") -WindowStyle Hidden -PassThru
     if (-not $process.WaitForExit(60000)) {

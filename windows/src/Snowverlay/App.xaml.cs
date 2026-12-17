@@ -107,12 +107,21 @@ public partial class App : Application
             _ = RunSmokeTestAsync();
         else if (e.Args.Contains("--preview"))
             StartSnow(SnowRules.Preview);
-        else if (loadError || e.Args.Contains("--settings") || (!File.Exists(store.Path) && !e.Args.Contains("--background")))
+        else if (loadError || e.Args.Contains("--settings") || ShowSettingsOnLaunch(e.Args))
         {
             ShowSettings();
             if (loadError)
                 Notify("Snowverlay could not read its settings. Save settings to replace the invalid file.");
         }
+    }
+
+    // The Store build has no "--settings" shortcut, so a plain launch from Start opens settings.
+    // Logon starts stay in the tray.
+    private bool ShowSettingsOnLaunch(string[] args)
+    {
+        if (args.Contains("--background") || StartupRegistration.LaunchedByStartupTask())
+            return false;
+        return !File.Exists(store.Path) || (StartupRegistration.Packaged && args.Length == 0);
     }
 
     private void CreateTray()
@@ -139,23 +148,34 @@ public partial class App : Application
         menu.Items.Add(pauseItem);
         menu.Items.Add("Settings…", null, (_, _) => Dispatch(ShowSettings));
         startupItem = new Forms.ToolStripMenuItem("Start with Windows");
-        startupItem.Click += (_, _) => Dispatch(() =>
+        startupItem.Click += async (_, _) =>
         {
-            try { StartupRegistration.SetEnabled(!StartupRegistration.Enabled); }
-            catch (Exception error) when (error is UnauthorizedAccessException or IOException or System.Security.SecurityException)
+            try
+            {
+                var problem = await StartupRegistration.SetEnabledAsync(!startupItem.Checked);
+                if (problem is not null)
+                    Notify(problem);
+            }
+            catch (Exception error) when (error is UnauthorizedAccessException or IOException or System.Security.SecurityException or System.Runtime.InteropServices.COMException)
             { Notify("Could not change startup settings: " + error.Message); }
-        });
-        menu.Items.Add(startupItem);
-        menu.Opening += (_, _) =>
-        {
-            try { startupItem.Checked = StartupRegistration.Enabled; }
-            catch (System.Security.SecurityException) { startupItem.Enabled = false; }
+            await RefreshStartupItemAsync();
         };
+        menu.Items.Add(startupItem);
+        menu.Opening += async (_, _) => await RefreshStartupItemAsync();
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("A punk.science product…", null, (_, _) => Brand.OpenWebsite());
         menu.Items.Add("Exit", null, (_, _) => Dispatch(() => Shutdown()));
         tray = new Forms.NotifyIcon { Icon = trayIcon, Visible = true, ContextMenuStrip = menu, Text = "Snowverlay" };
         tray.DoubleClick += (_, _) => Dispatch(ShowSettings);
+    }
+
+    private async Task RefreshStartupItemAsync()
+    {
+        if (startupItem is null)
+            return;
+        try { startupItem.Checked = await StartupRegistration.GetEnabledAsync(); }
+        catch (Exception error) when (error is System.Security.SecurityException or System.Runtime.InteropServices.COMException)
+        { startupItem.Enabled = false; }
     }
 
     private void RegisterCommand(string name, Action action)
@@ -395,8 +415,10 @@ public partial class App : Application
             using (var image = File.Create(smokePath + ".png"))
                 encoder.Save(image);
             settingsTest.Close();
+            // Reads the Run key, or the startup task in the Store build; a failure throws.
+            var startWithWindows = await StartupRegistration.GetEnabledAsync();
             var allPassed = passed && endsGracefully && stopped && settingsShown && automaticSnow && pauseWorks;
-            File.WriteAllText(smokePath!, JsonSerializer.Serialize(new { passed = allPassed, endsGracefully, windDownSeconds = windDown.Elapsed.TotalSeconds, stopped, settingsShown, automaticSnow, pauseWorks, windows }));
+            File.WriteAllText(smokePath!, JsonSerializer.Serialize(new { passed = allPassed, endsGracefully, windDownSeconds = windDown.Elapsed.TotalSeconds, stopped, settingsShown, automaticSnow, pauseWorks, packaged = StartupRegistration.Packaged, startWithWindows, windows }));
             Shutdown(allPassed ? 0 : 1);
         }
         catch (Exception error)

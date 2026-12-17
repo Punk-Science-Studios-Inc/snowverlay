@@ -28,6 +28,9 @@ internal static class NativeWindows
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool GetWindowRect(nint window, out Rect rect);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    internal static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, char[]? packageFullName);
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct Rect
     {
